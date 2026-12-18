@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MHO Build Tool · Lọc Giáp &amp; Tra Cứu Vũ Khí</title>
+<style>
+:root{
+  --bg:#f4f2ec;--card:#ffffff;--card2:#faf8f4;--tx:#1d1d1b;--mut:#64625b;
+  --ac:#b4501e;--ac-bg:#fdf1ea;--ac-bd:#e8b99e;
+  --gold:#9a6b00;--gold-bg:#fff6dc;--gold-bd:#e7cf85;
+  --ok:#1b7a3a;--err:#b03a2e;--ln:#e2dfd6;--chip:#efe6dc;
+  --th:#efede7;--hover:#faf6f0;
+  --sh-white-bg:#f8fafc;--sh-white-tx:#1e293b;--sh-white-bd:#94a3b8;
+  --sh-blue-bg:#dbeafe;--sh-blue-tx:#1d4ed8;--sh-blue-bd:#93c5fd;
+  --sh-green-bg:#dcfce7;--sh-green-tx:#15803d;--sh-green-bd:#86efac;
+  --sh-none-bg:#eceae4;--sh-none-tx:#64625b;--sh-none-bd:#d5d2c9;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#151418;--card:#201f25;--card2:#28272e;--tx:#ece9e2;--mut:#9e9a90;
+    --ac:#f09a60;--ac-bg:#33241c;--ac-bd:#6b432b;
+    --gold:#f0c75e;--gold-bg:#332b17;--gold-bd:#695624;
+    --ok:#4ade80;--err:#f87171;--ln:#36343d;--chip:#382e28;
+    --th:#292830;--hover:#2a2832;
+    --sh-white-bg:#f1f5f9;--sh-white-tx:#0f172a;--sh-white-bd:#cbd5e1;
+    --sh-blue-bg:#1e3a5f;--sh-blue-tx:#93c5fd;--sh-blue-bd:#2563eb;
+    --sh-green-bg:#14432a;--sh-green-tx:#86efac;--sh-green-bd:#16a34a;
+    --sh-none-bg:#2d2c34;--sh-none-tx:#9e9a90;--sh-none-bd:#44424d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151418;--card:#201f25;--card2:#28272e;--tx:#ece9e2;--mut:#9e9a90;
+  --ac:#f09a60;--ac-bg:#33241c;--ac-bd:#6b432b;
+  --gold:#f0c75e;--gold-bg:#332b17;--gold-bd:#695624;
+  --ok:#4ade80;--err:#f87171;--ln:#36343d;--chip:#382e28;
+  --th:#292830;--hover:#2a2832;
+  --sh-white-bg:#f1f5f9;--sh-white-tx:#0f172a;--sh-white-bd:#cbd5e1;
+  --sh-blue-bg:#1e3a5f;--sh-blue-tx:#93c5fd;--sh-blue-bd:#2563eb;
+  --sh-green-bg:#14432a;--sh-green-tx:#86efac;--sh-green-bd:#16a34a;
+  --sh-none-bg:#2d2c34;--sh-none-tx:#9e9a90;--sh-none-bd:#44424d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--ln);backdrop-filter:blur(8px)}
+.topbar-in{max-width:1160px;margin:auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:-.2px}
+.brand small{font-weight:500;font-size:11px;color:var(--mut);background:var(--card2);border:1px solid var(--ln);padding:1px 7px;border-radius:99px}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--ln)}
+.tab{border:0;background:transparent;color:var(--mut);font:600 13.5px/1 system-ui,sans-serif;padding:8px 14px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.tab.active{background:var(--ac);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.tab .cnt{font-size:11px;opacity:.85;font-weight:600}
+.icon-btn{border:1px solid var(--ln);background:var(--card2);color:var(--tx);border-radius:8px;padding:7px 10px;font-size:14px;cursor:pointer;line-height:1}
+.icon-btn:hover{border-color:var(--ac)}
+
+main{max-width:1160px;margin:0 auto;padding:14px}
+.view{display:none}.view.active{display:block}
+.armor-wrap{max-width:780px;margin:0 auto}
+
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.card-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.card-hd h2{margin:0;font-size:15px}
+.btn-ghost{background:transparent;border:1px solid var(--ln);color:var(--mut);border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;font-weight:600}
+.btn-ghost:hover{color:var(--ac);border-color:var(--ac)}
+.btn-sm{background:var(--ac-bg);border:1px solid var(--ac-bd);color:var(--ac);border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-sm:hover{background:var(--ac);color:#fff}
+
+label.fld{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin:9px 0 4px;font-weight:600}
+label.fld:first-of-type{margin-top:0}
+label.fld .hint{font-weight:500;font-size:11.5px;color:var(--ac)}
+select,input[type=text],input[type=number]{
+  width:100%;font:inherit;font-size:14px;padding:9px 10px;border-radius:8px;
+  border:1px solid var(--ln);background:var(--bg);color:var(--tx);min-width:0
+}
+select:disabled{opacity:.55;cursor:not-allowed}
+select:focus,input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ln)}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer;user-select:none}
+.chk input{width:17px;height:17px;accent-color:var(--ac);margin:0}
+
+.notice{background:var(--gold-bg);border:1px solid var(--gold-bd);color:var(--gold);border-radius:8px;padding:7px 10px;font-size:12.5px;margin-top:8px;display:none}
+.notice.show{display:block}
+.sum{font-size:13px;color:var(--mut);margin:8px 2px 10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+.bcard{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.bhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bhd-l{display:flex;align-items:center;gap:8px;font-weight:700}
+.bhd-r{display:flex;align-items:center;gap:8px}
+.def-tag{background:var(--ac-bg);color:var(--ac);border:1px solid var(--ac-bd);padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.ss-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ss-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bd);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600}
+.ss-badge small{font-weight:500;opacity:.9}
+
+.piece{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-top:1px solid var(--ln);font-size:14px}
+.piece .pt{width:46px;flex:none;color:var(--mut);font-size:12.5px;font-weight:600}
+.piece .pn{flex:1;min-width:0}
+.piece .pn b{font-weight:600}
+.piece .pn .sub{display:block;font-size:12px;color:var(--mut)}
+.piece .pdef{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.piece.empty .pn{color:var(--mut);font-style:italic}
+
+.sk-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid var(--ln)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.chip.over{box-shadow:inset 0 0 0 1px var(--gold-bd)}
+.chip .ov{font-size:11px;font-weight:500;color:var(--gold)}
+.chip.from-ss{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bd)}
+
+details.det{margin-top:8px;font-size:13px}
+details.det summary{color:var(--ac);cursor:pointer;font-weight:600;padding:2px 0}
+.det-list{margin-top:6px}
+.det-item{padding:5px 0;border-top:1px dashed var(--ln)}
+.det-item b{font-weight:600}
+.det-item .tag-ss{font-size:11px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bd);padding:0 6px;border-radius:99px;margin-left:4px;font-weight:600}
+.det-item .desc{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+
+button.more{width:100%;margin-top:4px;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+button.more:hover{filter:brightness(1.06)}
+
+.w-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sh-summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px;font-size:12.5px;color:var(--mut)}
+.sh-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.sh-pill .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sh-White{background:var(--sh-white-bg);color:var(--sh-white-tx);border-color:var(--sh-white-bd)}
+.sh-White .dot{background:#ffffff;box-shadow:0 0 0 1.5px #64748b}
+.sh-Blue{background:var(--sh-blue-bg);color:var(--sh-blue-tx);border-color:var(--sh-blue-bd)}
+.sh-Blue .dot{background:#2563eb}
+.sh-Green{background:var(--sh-green-bg);color:var(--sh-green-tx);border-color:var(--sh-green-bd)}
+.sh-Green .dot{background:#16a34a}
+.sh-None{background:var(--sh-none-bg);color:var(--sh-none-tx);border-color:var(--sh-none-bd)}
+.sh-None .dot{background:#9ca3af}
+
+.sh-guide{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.sh-guide summary{cursor:pointer;font-weight:600;color:var(--ac)}
+.sh-scale{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 8px;align-items:center}
+.sh-step{padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;border:1px solid rgba(0,0,0,.12)}
+.sh-guide ul{margin:6px 0 4px 18px;padding:0;color:var(--tx)}
+.sh-guide li{margin:4px 0}
+
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--ln);border-radius:12px}
+table.wtbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.wtbl th{background:var(--th);text-align:left;padding:10px 9px;border-bottom:1px solid var(--ln);white-space:nowrap;font-size:12.5px;color:var(--mut)}
+.wtbl td{padding:9px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.wtbl tr:last-child td{border-bottom:0}
+.wtbl tr:hover td{background:var(--hover)}
+.wtbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.wtbl .rank{text-align:center;font-weight:700;width:52px}
+.wtbl a,.wcard a{color:var(--ac);text-decoration:none;font-weight:600}
+.wtbl a:hover,.wcard a:hover{text-decoration:underline}
+.pos{color:var(--ok);font-weight:600}.neg{color:var(--err);font-weight:600}
+
+.wcards{display:none}
+.wcard{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:9px}
+.wcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.wcard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card2);border:1px solid var(--ln);border-radius:8px;padding:8px;margin-bottom:8px}
+.wcard-stats div{font-size:11.5px;color:var(--mut)}
+.wcard-stats b{display:block;font-size:14px;color:var(--tx);font-variant-numeric:tabular-nums}
+.wcard-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+
+.empty-box{padding:28px 14px;text-align:center;color:var(--mut);background:var(--card);border:1px solid var(--ln);border-radius:12px}
+.note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.55}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1}
+
+@media(max-width:760px){
+  main{padding:10px}
+  .topbar-in{padding:8px 10px}
+  .brand small{display:none}
+  .grid2{grid-template-columns:1fr}
+  .table-wrap{display:none}
+  .wcards{display:block}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">⚔️ MHO Build Tool <small>Offline · Max R14</small></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" id="tabBtnArmor" data-tab="armor" role="tab">🛡️ Lọc Giáp <span class="cnt" id="cntArmor"></span></button>
+      <button class="tab" id="tabBtnWeapon" data-tab="weapon" role="tab">⚔️ Vũ Khí <span class="cnt" id="cntWeapon"></span></button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" title="Chuyển giao diện Sáng / Tối">🌓</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: ARMOR FILTER ==================== -->
+  <section class="view active" id="view-armor">
+    <div class="armor-wrap">
+      <div class="card">
+        <div class="card-hd">
+          <h2>🛡️ Lọc bộ giáp 5 mảnh (nối tiếp Skill 1 → 4)</h2>
+          <button class="btn-ghost" id="btnResetArmor" type="button">↺ Đặt lại</button>
+        </div>
+
+        <label class="fld" for="s0"><span>Skill 1 · Yêu cầu chính</span><span class="hint" id="h0"></span></label>
+        <div class="row"><select id="s0" style="flex:3"></select><select id="l0"></select></div>
+
+        <label class="fld" for="s1"><span>Skill 2 · Chỉ hiện skill &amp; Lv khả dụng sau Skill 1</span><span class="hint" id="h1"></span></label>
+        <div class="row"><select id="s1" style="flex:3"></select><select id="l1"></select></div>
+
+        <label class="fld" for="s2"><span>Skill 3 · Khả dụng sau Skill 1 + 2</span><span class="hint" id="h2"></span></label>
+        <div class="row"><select id="s2" style="flex:3"></select><select id="l2"></select></div>
+
+        <label class="fld" for="s3"><span>Skill 4 · Khả dụng sau Skill 1 + 2 + 3</span><span class="hint" id="h3"></span></label>
+        <div class="row"><select id="s3" style="flex:3"></select><select id="l3"></select></div>
+
+        <div id="clampNote" class="notice"></div>
+
+        <div class="grid2">
+          <div>
+            <label class="fld" for="fSS">Lọc thêm theo Set Skill kích hoạt</label>
+            <select id="fSS"></select>
+          </div>
+          <div>
+            <label class="fld" for="so">Sắp xếp kết quả</label>
+            <select id="so">
+              <option value="def">Def cao nhất → Nhiều Set Skill</option>
+              <option value="ss">Nhiều Set Skill → Def cao nhất</option>
+              <option value="ex">Nhiều skill phụ → Def cao nhất</option>
+              <option value="em">Ít mảnh trống → Def cao nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input type="checkbox" id="useSS" checked> Tính +1 từ Set Skill vào điều kiện lọc</label>
+          <label class="chk"><input type="checkbox" id="ae" checked> Cho phép để trống mảnh (tự chọn)</label>
+          <label class="chk"><input type="checkbox" id="r14" checked> Chỉ giáp Rarity 14 (240 mảnh)</label>
+        </div>
+      </div>
+
+      <div class="sum" id="sum"></div>
+      <div id="out"></div>
+      <button class="more" id="more" hidden>Xem thêm</button>
+      <p class="note">
+        <b>Cơ chế Set Skill:</b> Kích hoạt khi mặc đủ số mảnh yêu cầu (<code>2</code> hoặc <code>3</code> mảnh cùng bộ) và chỉ kích hoạt <b>1 lần duy nhất</b> (mặc 4 mảnh cùng bộ cũng chỉ cộng 1 lần như 2 mảnh). Dữ liệu cập nhật 240 mảnh Rarity 14 + 5 mảnh Adventurers' Guild Set (Rarity 1–11), 93 Skills &amp; 49 Set Skills.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: WEAPON LOOKUP ==================== -->
+  <section class="view" id="view-weapon">
+    <div class="card">
+      <div class="card-hd">
+        <h2>⚔️ Tra cứu &amp; Xếp hạng Vũ khí (237 vũ khí · Max Rarity 14)</h2>
+        <button class="btn-ghost" id="btnResetWeapon" type="button">↺ Đặt lại</button>
+      </div>
+      <div class="w-filters">
+        <div><label class="fld" for="wSearch">Tìm nhanh tên vũ khí</label><input id="wSearch" type="text" placeholder="VD: Diablos, Rathalos, Durandal..."></div>
+        <div><label class="fld" for="fType">Loại vũ khí</label><select id="fType"></select></div>
+        <div><label class="fld" for="fElem">Hệ / Trạng thái</label><select id="fElem"></select></div>
+        <div><label class="fld" for="fSharp">Độ sắc bén (Sharpness)</label><select id="fSharp"></select></div>
+        <div><label class="fld" for="fSort">Xếp hạng theo</label>
+          <select id="fSort">
+            <option value="dmg">Damage kỳ vọng (Công kích × Crit)</option>
+            <option value="sharp">Sắc bén cao nhất → Damage kỳ vọng</option>
+            <option value="atk">Công kích (Attack)</option>
+            <option value="aff">Affinity</option>
+            <option value="ev">Giá trị hệ (Element/Status)</option>
+          </select>
+        </div>
+        <div><label class="fld" for="fMult">Hệ số Crit</label><input id="fMult" type="number" step="0.05" min="1" value="1.25"></div>
+      </div>
+    </div>
+
+    <details class="sh-guide">
+      <summary>🗡️ Thông tin về Độ sắc bén (Sharpness) trong Monster Hunter Outlanders</summary>
+      <div class="sh-scale">
+        <span class="sh-step" style="background:#ef4444;color:#fff">Red</span>→
+        <span class="sh-step" style="background:#f97316;color:#fff">Orange</span>→
+        <span class="sh-step" style="background:#eab308;color:#1d1d1b">Yellow</span>→
+        <span class="sh-step" style="background:#22c55e;color:#fff">Green</span>→
+        <span class="sh-step" style="background:#2563eb;color:#fff">Blue</span>→
+        <span class="sh-step" style="background:#f8fafc;color:#0f172a">White</span>→
+        <span class="sh-step" style="background:#9333ea;color:#fff">Purple</span>
+      </div>
+      <ul>
+        <li><b>Không giảm độ sắc bén &amp; không cần đá mài (Whetstone):</b> Độ sắc bén trên vũ khí cận chiến giữ nguyên cố định suốt trận săn.</li>
+        <li><b>Tác dụng thực chiến:</b> Bậc màu càng gần <b>Purple</b> thì đòn đánh càng khó bị <b>bật đòn (bounce)</b> vào giáp cứng quái — tránh bị ngắt combo và giảm sát thương.</li>
+        <li><b>Phân loại vũ khí:</b> <b>Bow</b> và <b>Heavy Bowgun</b> không có chỉ số độ sắc bén (hiển thị <i>Không có</i>). Trong 237 vũ khí Max R14 ở danh sách này có <b>6</b> vũ khí đạt <b>White</b>, <b>135</b> vũ khí <b>Blue</b>, <b>36</b> vũ khí <b>Green</b> và <b>60</b> vũ khí tầm xa.</li>
+        <li><b>Lưu ý tính Damage kỳ vọng:</b> Hệ số nhân sát thương chính xác theo từng bậc màu sắc bén trong MHO chưa được Wiki GameWith xác nhận công thức chính thức, nên cột <b>Damage kỳ vọng</b> hiện chỉ tính theo <code>Công kích × [1 + Affinity × (Hệ số Crit − 1)]</code> (chưa nhân thêm hệ số sắc bén).</li>
+      </ul>
+    </details>
+
+    <div class="sum" id="wSummary"></div>
+    <div class="sh-summary" id="shStats"></div>
+
+    <div class="table-wrap">
+      <table class="wtbl">
+        <thead><tr>
+          <th class="num">Hạng</th>
+          <th>Tên vũ khí</th>
+          <th>Loại</th>
+          <th class="num">Công kích</th>
+          <th class="num">Affinity</th>
+          <th class="num">Damage kỳ vọng</th>
+          <th>Hệ</th>
+          <th class="num">Giá trị hệ</th>
+          <th>Sắc bén</th>
+          <th>Ghép giáp</th>
+        </tr></thead>
+        <tbody id="wTbody"></tbody>
+      </table>
+    </div>
+    <div class="wcards" id="wCards"></div>
+    <div class="empty-box" id="wEmpty" style="display:none">Không có vũ khí nào khớp bộ lọc.</div>
+    <p class="note">
+      <b>Damage kỳ vọng</b> = Công kích × [1 + Affinity × (Hệ số Crit − 1)] (mặc định 1,25). <b>Hạng</b> đồng hạng kiểu 1-1-3. Vũ khí hệ nguyên tố (Fire / Water / Ice / Thunder / Dragon) có nút nhảy nhanh sang tab <b>Lọc Giáp</b> với skill tăng sát thương hệ tương ứng.
+    </p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const D={"skills":{"Health Boost":{"m":3,"e":"Increases the Adventurer's health.","d":["Health +10.","Health +20.","Health +30."]},"Recovery Booster":{"m":3,"e":"Increases the amount of recovery gained from using items or interactive objects that provide health recovery.","d":["Increases Health recovery by 1.1x when healing.","Increases Health recovery by 1.2x when healing.","Increases Health recovery by 1.3x when healing."]},"Health Recovery":{"m":3,"e":"Speeds healing of recoverable damage (the gray portion of the health gauge).","d":["Increases the recovery speed of gray health by 2x.","Increases the recovery speed of gray health by 3x.","Increases the recovery speed of gray health by 4x."]},"Defense Up":{"m":7,"e":"Increases defense.","d":["Defense +5","Defense +10","Defense +15","Defense +20","Defense +25","Defense +30","Defense +35"]},"Insight":{"m":7,"e":"Increases affinity.","d":["Affinity +2%.","Affinity +4%.","Affinity +6%.","Affinity +8%.","Affinity +10%.","Affinity +13%.","Affinity +16%."]},"Guard Technique":{"m":5,"e":"Reduces stagger time when guarding and stamina cost of guarding.","d":["Very slightly decreases the impact of attacks.","Slightly decreases the impact of attacks and reduces stamina depletion by 15%.","Decreases the impact of attacks and reduces stamina depletion by 15%.","Decreases the impact of attacks and reduces stamina depletion by 30%.","Greatly decreases the impact of attacks and reduces stamina depletion by 50%."]},"Flawless":{"m":3,"e":"Increases damage dealt when health is full.","d":["While active, damage +3%.","While active, damage +6%.","While active, damage +9%."]},"Rejuvenation":{"m":3,"e":"Health will continuously recover until it reaches a certain value.","d":["Health will automatically recover until it reaches 75.","Health will automatically recover until it reaches 100.","Health will automatically recover until it reaches 125."]},"Fearless":{"m":5,"e":"Increases damage when you have recoverable damage (the gray portion of your health gauge).","d":["While active, damage +3%.","While active, damage +6%.","While active, damage +10%.","While active, damage +14%.","While active, damage +19%."]},"Desperation":{"m":1,"e":"Increases defense and damage when health falls below a certain threshold.","d":["Damage +23% and defense +50 when health is below 61."]},"Unleashed":{"m":5,"e":"Temporarily increases affinity when certain conditions are met.","d":["90s after a hunt begins, or after taking 100 total damage, increases affinity by 3% for 180s.","90s after a hunt begins, or after taking 100 total damage, increases affinity by 6% for 180s.","90s after a hunt begins, or after taking 100 total damage, increases affinity by 9% for 180s.","90s after a hunt begins, or after taking 100 total damage, increases affinity by 12% for 180s.","90s after a hunt begins, or after taking 100 total damage, increases affinity by 15% for 180s."]},"Adversity":{"m":1,"e":"Temporarily increases damage and defense after each faint, up to 2 times.","d":["Each faint increases damage by 1.1x and defense by +10."]},"Charge Up":{"m":7,"e":"Increases damage dealt as long as stamina is kept full for a set duration.","d":["Damage +4% when stamina gauge is full for 5s.","Damage +8% when stamina gauge is full for 5s.","Damage +12% when stamina gauge is full for 5s.","Damage +16% when stamina gauge is full for 5s.","Damage +20% when stamina gauge is full for 5s.","Damage +24% when stamina gauge is full for 5s.","Elemental attack +50. Damage +31% when stamina gauge is full for 5s."]},"Battle Spirit":{"m":5,"e":"Increases affinity when large monsters become enraged or are in Radiant Rage.","d":["While active, affinity +3%.","While active, affinity +5%.","While active, affinity +7%.","While active, affinity +11%.","While active, affinity +15%."]},"Weakspot Exploit":{"m":3,"e":"Increases affinity when attacking the monster's weak point.","d":["When attacking weak points, affinity +4%.","When attacking weak points, affinity +8%.","When attacking weak points, affinity +14%."]},"Breaker":{"m":3,"e":"Makes it easier to break or sever parts of large monsters.","d":["Part damage 1.1x.","Part damage 1.2x.","Part damage 1.3x."]},"Offensive Defense":{"m":7,"e":"After a successful Perfect Guard, increases damage for a set duration.","d":["After activation, damage +4% for 30s.","After activation, damage +8% for 30s.","After activation, damage +12% for 30s.","After activation, damage +16% for 30s.","After activation, damage +20% for 30s.","After activation, damage +24% for 30s.","Elemental attack +50. After activation, damage +31% for 30s."]},"Sturdy Guard":{"m":1,"e":"Allows you to guard against ordinarily unblockable attacks.","d":["Allows you to guard against ordinarily unblockable attacks."]},"Flinching-Free":{"m":3,"e":"Reduces reactions to minor damage.","d":["Prevents knockbacks from minor damage.","Prevents knockbacks from minor damage. Tripping is reduced to a knockback.","Prevents knockbacks and tripping from minor damage."]},"Blessing":{"m":5,"e":"Has a chance to reduce damage taken.","d":["Taking damage has a 25% chance to reduce that damage by 15%.","Taking damage has a 25% chance to reduce that damage by 30%.","Taking damage has a 25% chance to reduce that damage by 50%.","Taking damage has a 25% chance to reduce that damage by 60%.","Taking damage has a 40% chance to reduce that damage by 60%."]},"Roar Resistance":{"m":3,"e":"Grants protection against large monsters' roars.","d":["Reduces the effects of weak monster roars.","Nullifies weak monster roars and reduces the effects of strong monster roars.","Nullifies weak and strong monster roars."]},"Windproof":{"m":3,"e":"Grants protection against wind pressure.","d":["Reduces the effects of minor wind pressure.","Negates minor wind pressure and reduces the effects of major wind pressure.","Negates minor and major wind pressure."]},"Tremor Resistance":{"m":3,"e":"Grants protection against ground tremors.","d":["Nullifies minor ground tremors.","Nullifies minor ground tremors and reduces the effects of major ground tremors.","Nullifies minor and major ground tremors."]},"Poison Resistance":{"m":3,"e":"Reduces damage while poisoned.","d":["Shortens the duration of poison by 30%.","Shortens the duration of poison by 60%.","Prevents poison."]},"Paralysis Resistance":{"m":3,"e":"Shortens the duration of paralysis.","d":["Shortens the duration of paralysis by 30%.","Shortens the duration of paralysis by 60%.","Prevents paralysis."]},"Sleep Resistance":{"m":3,"e":"Shortens the duration of sleep.","d":["Shortens the duration of sleep by 30%.","Shortens the duration of sleep by 60%.","Prevents sleep."]},"Blast Resistance":{"m":3,"e":"Grants protection against blastblight.","d":["Delays blastblight and reduces blast damage.","Greatly delays blastblight and greatly reduces blast damage.","Prevents blastblight."]},"Stun Resistance":{"m":3,"e":"Shortens stun duration.","d":["Shortens the duration of stun by 60%.","Shortens the duration of stun by 90%.","Prevents stun."]},"Bleeding Resistance":{"m":3,"e":"Grants protection against bleeding.","d":["Reduces damage while bleeding.","Greatly reduces damage while bleeding.","Prevents bleeding."]},"Iron Skin":{"m":3,"e":"Grants protection against Defense Down.","d":["Shortens the duration of Defense Down by 50%.","Shortens the duration of Defense Down by 75%.","Prevents Defense Down."]},"Fire Damage Up":{"m":7,"e":"Increases fire damage. The effect is enhanced against Radiant monsters.","d":["Fire damage +3%; against Radiant monsters, fire damage +8% instead.","Fire damage +6%; against Radiant monsters, fire damage +15% instead.","Fire damage +9%; against Radiant monsters, fire damage +23% instead.","Fire damage +12%; against Radiant monsters, fire damage +30% instead.","Fire damage +16%; against Radiant monsters, fire damage +40% instead.","Fire damage +20%; against Radiant monsters, fire damage +50% instead.","Fire attack +50; fire damage +28%; against Radiant monsters, fire damage +70% instead."]},"Water Damage Up":{"m":7,"e":"Increases water damage. The effect is enhanced against Radiant monsters.","d":["Water damage +3%; against Radiant monsters, water damage +8% instead.","Water damage +6%; against Radiant monsters, water damage +15% instead.","Water damage +9%; against Radiant monsters, water damage +23% instead.","Water damage +12%; against Radiant monsters, water damage +30% instead.","Water damage +16%; against Radiant monsters, water damage +40% instead.","Water damage +20%; against Radiant monsters, water damage +50% instead.","Water attack +50; water damage +28%; against Radiant monsters, water damage +70% instead."]},"Ice Damage Up":{"m":7,"e":"Increases ice damage. The effect is enhanced against Radiant monsters.","d":["Ice damage +3%; against Radiant monsters, ice damage +8% instead.","Ice damage +6%; against Radiant monsters, ice damage +15% instead.","Ice damage +9%; against Radiant monsters, ice damage +23% instead.","Ice damage +12%; against Radiant monsters, ice damage +30% instead.","Ice damage +16%; against Radiant monsters, ice damage +40% instead.","Ice damage +20%; against Radiant monsters, ice damage +50% instead.","Ice attack +50; ice damage +28%; against Radiant monsters, ice damage +70% instead."]},"Thunder Damage Up":{"m":7,"e":"Increases thunder damage. The effect is enhanced against Radiant monsters.","d":["Thunder damage +3%; against Radiant monsters, thunder damage +8% instead.","Thunder damage +6%; against Radiant monsters, thunder damage +15% instead.","Thunder damage +9%; against Radiant monsters, thunder damage +23% instead.","Thunder damage +12%; against Radiant monsters, thunder damage +30% instead.","Thunder damage +16%; against Radiant monsters, thunder damage +40% instead.","Thunder damage +20%; against Radiant monsters, thunder damage +50% instead.","Thunder attack +50, thunder damage +28%; +70% instead against Radiant monsters."]},"Dragon Damage Up":{"m":7,"e":"Increases dragon damage. The effect is enhanced against Radiant monsters.","d":["Dragon damage +3%; against Radiant monsters, dragon damage +8% instead.","Dragon damage +6%; against Radiant monsters, dragon damage +15% instead.","Dragon damage +9%; against Radiant monsters, dragon damage +23% instead.","Dragon damage +12%; against Radiant monsters, dragon damage +30% instead.","Dragon damage +16%; against Radiant monsters, dragon damage +40% instead.","Dragon damage +20%; against Radiant monsters, dragon damage +50% instead.","Dragon attack +50; dragon damage +28%; against Radiant monsters, dragon damage +70% instead."]},"Critical Element":{"m":3,"e":"Increases elemental damage (fire, water, thunder, ice, dragon) when landing critical hits.","d":["Increases elemental damage by 5% when landing critical hits.","Increases elemental damage by 10% when landing critical hits.","Increases elemental damage by 15% when landing critical hits."]},"Fire Resistance":{"m":3,"e":"Increases the Adventurer's fire resistance.","d":["Fire resistance +6.","Fire resistance +12.","Fire resistance +20."]},"Water Resistance":{"m":3,"e":"Increases the Adventurer's water resistance.","d":["Water resistance +6.","Water resistance +12.","Water resistance +20."]},"Ice Resistance":{"m":3,"e":"Increases the Adventurer's ice resistance.","d":["Ice resistance +6.","Ice resistance +12.","Ice resistance +20."]},"Thunder Resistance":{"m":3,"e":"Increases the Adventurer's thunder resistance.","d":["Thunder resistance +6.","Thunder resistance +12.","Thunder resistance +20."]},"Dragon Resistance":{"m":3,"e":"Increases the Adventurer's Dragon Resistance.","d":["Dragon resistance +6.","Dragon resistance +12.","Dragon resistance +20."]},"Instinct":{"m":1,"e":"Prevents attacks from being deflected.","d":["Prevents attacks from being deflected."]},"Ballistics":{"m":1,"e":"Shortens the distance before ammo and arrows reach maximum power.","d":["Shortens the distance before ammo and arrows reach maximum power."]},"Bow Skill Boost":{"m":4,"e":"Increases the damage of the bow's Skill 1, Skill 2, and Skill 3.","d":["Skill damage +4%.","Skill damage +8%.","Skill damage +13%.","Elemental attack +25. Skill damage +20%."]},"Quick-Bite":{"m":3,"e":"Increases the speed of meat-eating and consumption speed of items like potions and antidotes.","d":["Slightly increases the speed of meat-eating and consumption speed of items like potions and antidotes.","Increases the speed of meat-eating and consumption speed of items like potions and antidotes.","Greatly increases the speed of meat-eating and consumption speed of items like potions and antidotes."]},"Thrifty Meal":{"m":3,"e":"Grants a chance to use food or drink items without consuming them.","d":["Activates 25% of the time.","Activates 50% of the time.","Activates 75% of the time."]},"Improviser":{"m":3,"e":"Recovers extra health from environmental interactables like Sporepuffs and similar items.","d":["Interactables restore an additional 50 health.","Interactables restore an additional 80 health.","Interactables restore an additional 100 health."]},"Deterrence":{"m":3,"e":"Reduces the chance of small monsters attacking after being spotted. (No effect on Neopterons, etc.)","d":["Discourages monsters from engaging after being spotted.","Highly discourages monsters from engaging after being spotted.","Prevents monsters from engaging after being spotted."]},"Gathering Master":{"m":1,"e":"Allows you to gather more quickly, and also prevents attacks from staggering you while gathering.","d":["Speeds up gathering and prevents stagger while gathering."]},"Botanical Expert":{"m":3,"e":"Increases the quantity of herbs and other consumable items gathered.","d":["+1 consumable herb item per gather.","One extra consumable fruit or seed item per gather +1.","One extra consumable insect item per gather +1."]},"Geo Expert":{"m":3,"e":"Increases the number of times you can use a gathering point.","d":["Allows you to gather 1 extra time from bonepiles.","Allows you to gather 1 extra time from special item gathering points.","Allows you to gather 1 extra time from mining outcrops."]},"Honey Harvester":{"m":1,"e":"Increases the quantity of honey received when gathering in the field.","d":["Honey gathered +1."]},"Carve Master":{"m":1,"e":"Lets you carve 1 additional time. (No effect when joining mid-quest.)","d":["Lets you carve 1 additional time. (No effect when joining mid-quest.)"]},"Carving Pro":{"m":1,"e":"","d":["Prevents stagger from attacks while carving."]},"Capturing Expert":{"m":1,"e":"High chance of increased capture rewards. (No effect when joining mid-quest.)","d":["High chance of increased capture rewards. (No effect when joining mid-quest.)"]},"Specimen Expert":{"m":3,"e":"Decreases the chances of destroying the bodies of small insect monsters, allowing them to be carved.","d":["Increases the chance of a corpse being left behind.","Increases the chance of a corpse being left behind.","Carves are guaranteed to remain."]},"Radiant Power Surge":{"m":3,"e":"Reduces maximum health and increases damage.","d":["Reduces max health by 5%. Damage +3%.","Reduces max health by 10%. Damage +6%.","Reduces max health by 60%. Damage +9%."]},"Weakspot Follow-Up":{"m":5,"e":"Attacking a monster's broken part has a chance to deliver an extra hit.","d":["75% chance to activate, dealing additional damage equal to 4%.","75% chance to activate, dealing additional damage equal to 9%.","75% chance to activate, dealing additional damage equal to 14%.","75% chance to activate, dealing additional damage equal to 18%.","75% chance to activate, dealing additional damage equal to 25%."]},"Relentless Pursuit":{"m":3,"e":"After a monster is staggered or suppressed, increases damage for a set duration.","d":["While active, damage +4% for 15s.","While active, damage +8% for 15s.","While active, damage +11% for 15s."]},"Counter Boost":{"m":7,"e":"After triggering Perfect Evade or Parry, increases damage for a set duration.","d":["While active, damage +4% for 20s.","While active, damage +8% for 20s.","While active, damage +12% for 20s.","While active, damage +16% for 20s.","While active, damage +20% for 20s.","While active, damage +24% for 20s.","Elemental attack +50. Upon activation, damage +31% for 20s."]},"Radiant Sense":{"m":5,"e":"Increases adventurer damage against monsters in Radiant Rage.","d":["While active, damage +4%.","While active, damage +8%.","While active, damage +13%.","While active, damage +18%.","While active, damage +25%."]},"Health Cycle":{"m":3,"e":"When hitting a large monster's broken part, recovers a certain amount of health based on the damage dealt.","d":["Recovers 2 health. Can only trigger once every 8s.","Recovers 3 health. Can only trigger once every 8s.","Recovers 4 health. Can only trigger once every 8s."]},"Radiant Frenzy":{"m":1,"e":"When affected by radiant particles, adventurers deal increased damage for a period of time, but after the effect ends, damage dealt and maximum stamina decrease for a period of time.","d":["While affected by radiant particles, damage +10% for 30s. After it ends, damage -10% and maximum stamina -50 for 30s."]},"Unshaken Resolve":{"m":3,"e":"When afflicted with a status ailment or Radiant Frenzy, damage is increased for a period of time, and the negative effect duration of Radiant Frenzy is reduced.","d":["While active, damage +3%. Reduces the duration of Radiant Frenzy's negative effect by 20%.","While active, damage +6%. Reduces the duration of Radiant Frenzy's negative effect by 50%.","While active, damage +12%. Eliminates Radiant Frenzy's negative effect duration."]},"Combo Enhancement":{"m":7,"e":"Consecutively hitting a monster within a short time increases damage for a set duration. (Pierce or rupture damage cannot trigger this effect.)","d":["Landing 5 hits within 3s increases damage by 4% for 12s.","Landing 5 hits within 3s increases damage by 8% for 12s.","Landing 5 hits within 3s increases damage by 12% for 12s.","Landing 5 hits within 3s increases damage by 16% for 12s.","Landing 5 hits within 3s increases damage by 20% for 12s.","Landing 5 hits within 3s increases damage by 24% for 12s.","Elemental attack +50. Landing 5 hits within 3s increases damage by 31% for 12s."]},"Buddy Boost":{"m":1,"e":"Increases buddy damage.","d":["Multiplies buddy damage by 1.1x."]},"Bento Lover":{"m":7,"e":"After consuming BBQ or a portable meal in combat, increases damage for a set duration.","d":["While active, damage +4% for 30s.","While active, damage +8% for 30s.","While active, damage +12% for 30s.","While active, damage +16% for 30s.","While active, damage +20% for 30s.","While active, damage +24% for 30s.","Elemental attack +50. Upon activation, damage +31% for 30s."]},"Master Climber":{"m":1,"e":"Reduces stamina depletion when evading while clinging to walls or vines.","d":["Reduces stamina depletion by 25%."]},"Airborne":{"m":7,"e":"Increases airborne attack damage.","d":["Airborne attack damage +5%.","Airborne attack damage +9%.","Airborne attack damage +14%.","Airborne attack damage +19%.","Airborne attack damage +24%.","Airborne attack damage +29%.","Elemental attack +50. Airborne attack damage +37%."]},"Item Master":{"m":3,"e":"Extends the duration of some item effects.","d":["Increases effect duration by 1.10x.","Increases effect duration by 1.25x.","Increases effect duration by 1.50x."]},"Charge Enhancement":{"m":7,"e":"After a charged slashing or charged blunt attack hits a monster, increases damage for a set duration.","d":["While active, damage +4% for 15s.","While active, damage +8% for 15s.","While active, damage +12% for 15s.","While active, damage +16% for 15s.","While active, damage +20% for 15s.","While active, damage +24% for 15s.","Elemental attack +50. Upon activation, damage +31% for 15s."]},"Hunting Instinct":{"m":3,"e":"Temporarily increases damage while using devices or endemic life.","d":["While active, increases damage dealt by 4% for 120s.","While active, increases damage dealt by 8% for 120s.","While active, increases damage dealt by 12% for 120s."]},"Flash Draw":{"m":7,"e":"After a Draw attack, increases damage for a set duration.","d":["While active, damage +4% for 30s.","While active, damage +8% for 30s.","While active, damage +12% for 30s.","While active, damage +16% for 30s.","While active, damage +20% for 30s.","While active, damage +24% for 30s.","Elemental attack +50. Upon activation, damage +31% for 30s."]},"Spirit Bind Blade":{"m":4,"e":"Temporarily increases damage when Spirit Gauge level increases.","d":["While active, damage +3% for 30s.","While active, damage +7% for 30s.","While active, damage +11% for 30s.","Elemental attack +25. Upon activation, damage +16% for 30s."]},"Demonic Strength":{"m":4,"e":"Increases damage dealt while in Demon Mode.","d":["While active, damage +4%.","While active, damage +8%.","While active, damage +13%.","Elemental attack +25. While active, damage +20%."]},"Piercing Strike":{"m":7,"e":"A single Pierce attack that lands at least 3 hits increases damage.","d":["While active, damage +5%.","While active, damage +9%.","While active, damage +14%.","While active, damage +19%.","While active, damage +24%.","While active, damage +29%.","Elemental attack +50. Upon activation, damage +37%."]},"Charged Power Shot":{"m":7,"e":"Increases damage dealt while maintaining a charge level with a ranged weapon.","d":["While active, damage +5%.","While active, damage +9%.","While active, damage +14%.","While active, damage +19%.","While active, damage +24%.","While active, damage +29%.","Elemental attack +50. Upon activation, damage +37%."]},"Immovable Stance":{"m":7,"e":"Triggering ferocity increases damage for a set duration.","d":["After triggering ferocity, damage +4% for 30s.","After triggering ferocity, damage +8% for 30s.","After triggering ferocity, damage +12% for 30s.","After triggering ferocity, damage +16% for 30s.","After triggering ferocity, damage +20% for 30s.","After triggering ferocity, damage +24% for 30s.","Elemental attack +50. After triggering Ferocity, damage +31% for 30s."]},"Stamina Conversion":{"m":7,"e":"Using attack skills that cost stamina increases the damage of that attack.","d":["When this skill activates, the triggering attack's damage +5%.","When this skill activates, the triggering attack's damage +9%.","When this skill activates, the triggering attack's damage +14%.","When this skill activates, the triggering attack's damage +19%.","When this skill activates, the triggering attack's damage +24%.","When this skill activates, the triggering attack's damage +29%.","Elemental attack +50. Upon activation, the triggering attack's damage +37%."]},"Capacity Boost":{"m":7,"e":"Reloading ammo increases damage for a set duration.","d":["After reloading, damage +4% for 30s.","After reloading, damage +8% for 30s.","After reloading, damage +12% for 30s.","After reloading, damage +16% for 30s.","After reloading, damage +20% for 30s.","After reloading, damage +24% for 30s.","Elemental attack +50. After reloading, damage +31% for 30s."]},"Wrecker":{"m":4,"e":"Staggering a monster or breaking a part with a great sword increases damage for a set duration.","d":["While active, damage +3% for 60s.","While active, damage +7% for 60s.","While active, damage +11% for 60s.","While active, damage +16%, elemental attack +25 for 60s."]},"Pierce":{"m":4,"e":"Consecutively hitting the same monster part with a Lance increases damage for a set duration.","d":["After hitting the same part 3 times within 8s, damage +3% for 30s.","After hitting the same part 3 times within 8s, damage +7% for 30s.","After hitting the same part 3 times within 8s, damage +11% for 30s.","Elemental attack +25. After hitting the same part 3 times within 8s, damage +16% for 30s."]},"Intimidation":{"m":4,"e":"Building up stun on a monster with a blunt weapon increases damage for a set duration.","d":["While active, damage +3% for 15s.","While active, damage +7% for 15s.","While active, damage +11% for 15s.","Elemental attack +25. Upon activation, damage +16% for 15s."]},"Ammo Enhancement":{"m":4,"e":"Increases the damage of the bowgun's normal ammo, spread ammo, and pierce ammo.","d":["Damage +3% for Normal Ammo, Spread Ammo, and Pierce Ammo.","Damage +7% for Normal Ammo, Spread Ammo, and Pierce Ammo.","Damage +11% for Normal Ammo, Spread Ammo, and Pierce Ammo.","Elemental attack +25. Damage +16% for Normal Ammo, Spread Ammo, and Pierce Ammo."]},"Grace Under Pressure":{"m":3,"e":"Increases adventurer defense when Radiant monsters are in Radiant Rage.","d":["While active, increases defense by 20.","While active, increases defense by 40.","While active, increases defense by 60."]},"Suppression Recovery":{"m":3,"e":"Dealing damage to a suppressed monster recovers health.","d":["While active, recovers 5 health, with a minimum interval of 3s.","While active, recovers 10 health, with a minimum interval of 3s.","While active, recovers 15 health, with a minimum interval of 3s."]},"Morph Boost":{"m":4,"e":"Increases damage for a period of time when the weapon transforms.","d":["Upon activation, damage +3% for 60s.","Upon activation, damage +7% for 60s.","Upon activation, damage +11% for 60s.","Upon activation, damage +16%, elemental attack +25 for 60s."]},"Guild Might - Helm":{"m":8,"e":"","d":["When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 1.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 2.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 3.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 4.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 5.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 6.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 7.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 8."]},"Guild Might - Mail":{"m":8,"e":"","d":["When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 1.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 2.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 3.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 4.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 5.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 6.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 7.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 8."]},"Guild Might - Gauntlets":{"m":8,"e":"","d":["When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 1.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 2.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 3.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 4.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 5.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 6.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 7.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 8."]},"Guild Might - Coil":{"m":8,"e":"","d":["When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 1.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 2.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 3.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 4.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 5.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 6.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 7.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 8."]},"Guild Might - Greaves":{"m":8,"e":"","d":["When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 1.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 2.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 3.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 4.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 5.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 6.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 7.","When the corresponding Adventurer Rank is reached, this equipment is upgraded to Rarity 8."]},"Muck Resistance":{"m":1,"e":"Reduces limits on movement speed and evasion.","d":["Reduces limits on movement speed and evasion."]}},"setSkills":{"Guild's Comeback":{"p":2,"sk":"Adversity","lv":1,"e":"Adversity +1 — Each time health is depleted, damage dealt and defense are multiplied by 1.1x and defense +10 for the rest of the hunt (up to 2 times)."},"Great Jagras Resistance":{"p":2,"sk":"Stun Resistance","lv":1,"e":"Stun Resistance +1 — Shortens the duration of stun by 60%."},"Kulu-Ya-Ku Flash Attack":{"p":2,"sk":"Instinct","lv":1,"e":"Instinct +1 — Prevents attacks from being deflected."},"Pukei-Pukei Tailwhip":{"p":2,"sk":"Poison Resistance","lv":1,"e":"Poison Resistance +1 — Shortens the duration of poison by 30%."},"Compound Fiber":{"p":2,"sk":"Fire Resistance","lv":1,"e":"Fire Resistance +1 — Fire resistance +6."},"Coldsteel Craft":{"p":3,"sk":"Ice Damage Up","lv":1,"e":"Ice Damage Up +1 — Ice damage +3%; +8% instead against Radiant monsters."},"Great Girros Ambush":{"p":3,"sk":"Thunder Damage Up","lv":1,"e":"Thunder Damage Up +1 — Thunder damage +3%; +8% instead against Radiant monsters."},"Jyuratodus Aquaguard":{"p":3,"sk":"Water Damage Up","lv":1,"e":"Water Damage Up +1 — Water damage +3%; +8% instead against Radiant monsters."},"Barroth Mudguard":{"p":2,"sk":"Muck Resistance","lv":1,"e":"Muck Resistance +1 — Reduces limits on movement speed and evasion."},"Sepulcros Divinity":{"p":3,"sk":"Dragon Damage Up","lv":1,"e":"Dragon Damage Up +1 — Dragon damage +3%; +8% instead against Radiant monsters."},"Wilds Mastery":{"p":2,"sk":"Specimen Expert","lv":1,"e":"Specimen Expert +1 — Increases the chance of retaining carves when slaying Insect-type Small Monsters with attacks."},"Insulation of the Summit":{"p":2,"sk":"Paralysis Resistance","lv":1,"e":"Paralysis Resistance +1 — Shortens the duration of paralysis by 30%."},"Anjanath Ember":{"p":3,"sk":"Fire Damage Up","lv":1,"e":"Fire Damage Up +1 — Fire damage +3%; +8% instead against Radiant monsters."},"Rathian's Instinct":{"p":3,"sk":"Radiant Sense","lv":1,"e":"Radiant Sense +1 — Increases adventurer damage by 4% against monsters in Radiant Rage."},"Alloy Barrier":{"p":2,"sk":"Windproof","lv":1,"e":"Windproof +1 — Reduces the effects of minor wind pressure."},"Great Jagras's Roll":{"p":2,"sk":"Insight","lv":1,"e":"Insight +1 — Affinity +2%."},"Pukei-Pukei Territory":{"p":2,"sk":"Flawless","lv":1,"e":"Flawless +1 — Increases damage dealt by 3% when health is full."},"Hornetaur Might":{"p":2,"sk":"Dragon Resistance","lv":1,"e":"Dragon Resistance +1 — Dragon resistance +6."},"Silence of the Veins":{"p":2,"sk":"Roar Resistance","lv":1,"e":"Roar Resistance +1 — Reduces the effects of weak monster roars."},"Monocerus Divinity":{"p":2,"sk":"Geo Expert","lv":1,"e":"Geo Expert +1 — Allows you to gather 1 extra time from bonepiles."},"Butterfly Bond":{"p":2,"sk":"Sleep Resistance","lv":1,"e":"Sleep Resistance +1 — Shortens the duration of sleep by 30%."},"Tobi-Kadachi Thunderplate":{"p":2,"sk":"Thunder Resistance","lv":1,"e":"Thunder Resistance +1 — Thunder resistance +6."},"Anjanath's Wrath":{"p":2,"sk":"Breaker","lv":1,"e":"Breaker +1 — Makes it easier to break large monster parts, with buildup damage to parts multiplied by 1.1x."},"Kulu-Ya-Ku's Skill":{"p":2,"sk":"Insight","lv":1,"e":"Insight +1 — Affinity +2%."},"Barroth's Resolve":{"p":2,"sk":"Guard Technique","lv":1,"e":"Guard Technique +1 — Reduces stagger while guarding, and slightly reduces the power of the attack blocked."},"Ingot Blast Shield":{"p":2,"sk":"Blast Resistance","lv":1,"e":"Blast Resistance +1 — Delays blastblight and reduces blast damage."},"Jyuratodus Flowmend":{"p":2,"sk":"Water Resistance","lv":1,"e":"Water Resistance +1 — Water resistance +6."},"Rathian Vigor":{"p":2,"sk":"Health Boost","lv":1,"e":"Health Boost +1 — Health +10."},"Rathalos's Weakness":{"p":3,"sk":"Weakspot Exploit","lv":1,"e":"Weakspot Exploit +1 — Attacks on the monster's weak point have 4% increased affinity."},"Diablos's Footing":{"p":2,"sk":"Tremor Resistance","lv":1,"e":"Tremor Resistance +1 — Nullifies minor ground tremors."},"Great Girros's Command":{"p":2,"sk":"Buddy Boost","lv":1,"e":"Buddy Boost +1 — Multiplies buddy damage by 1.1x."},"Tobi-Kadachi Surge":{"p":3,"sk":"Unleashed","lv":1,"e":"Unleashed +1 — 90s after a hunt begins, or after taking 100 total damage, increases affinity by 3% for 180s."},"Radobaan's Bulwark":{"p":2,"sk":"Iron Skin","lv":1,"e":"Iron Skin +1 — Shortens the duration of defense down by 50%."},"Odogaron's Tenacity":{"p":2,"sk":"Bleeding Resistance","lv":1,"e":"Bleeding Resistance +1 — Reduces damage while bleeding."},"Legiana Dance":{"p":2,"sk":"Ice Resistance","lv":1,"e":"Ice Resistance +1 — Ice resistance +6."},"Pink Rathian's Acuity":{"p":3,"sk":"Hunting Instinct","lv":1,"e":"Hunting Instinct +1 — When using an environmental interactive object to inflict negative effects or damage on a monster, increases damage by 4% for 120s."},"Ruger Aidal's Intimidation":{"p":3,"sk":"Weakspot Follow-Up","lv":1,"e":"Weakspot Follow-Up +1 — Attacking a monster's broken part has a 75% chance to deal 4% additional damage."},"Paolumu's Airflow":{"p":2,"sk":"Grace Under Pressure","lv":1,"e":"Grace Under Pressure +1 — Increases adventurer defense by 20 when Radiant monsters are in Radiant Rage."},"Tzitzi-Ya-Ku's Pursuit":{"p":3,"sk":"Relentless Pursuit","lv":1,"e":"Relentless Pursuit +1 — After a monster is staggered or suppressed, adventurer damage increases by 4% for 15s."},"Paolumu's Presence":{"p":2,"sk":"Health Recovery","lv":1,"e":"Health Recovery +1 — When taking damage, the gray gauge's auto-recovery speed increases by 2x."},"Tzitzi-Ya-Ku's Precision":{"p":2,"sk":"Ballistics","lv":1,"e":"Ballistics +1 — Shortens the distance before ammo and arrows reach maximum power."},"Odogaron's Surge":{"p":2,"sk":"Rejuvenation","lv":1,"e":"Rejuvenation +1 — Health will automatically recover until it reaches 75."},"Diablos's Barrier":{"p":3,"sk":"Battle Spirit","lv":1,"e":"Battle Spirit +1 — While active, affinity +3%."},"Rathalos's Fervor":{"p":3,"sk":"Critical Element","lv":1,"e":"Critical Element +1 — Increases elemental damage by 5% when landing critical hits."},"Legiana Blessing":{"p":2,"sk":"Blessing","lv":1,"e":"Blessing +1 — Taking damage has a 25% chance to reduce that damage by 15%."},"Radobaan's Fearlessness":{"p":3,"sk":"Fearless","lv":1,"e":"Fearless +1 — Increases damage by 3% while the health gauge has a remaining gray portion."},"Black Diablos's Rampart":{"p":2,"sk":"Sturdy Guard","lv":1,"e":"Sturdy Guard +1 — Allows you to guard against ordinarily unblockable attacks."},"Pink Rathian's Rampage":{"p":2,"sk":"Radiant Frenzy","lv":1,"e":"Radiant Frenzy +1 — While affected by radiant particles, adventurer damage +10% for 30s. After it ends, damage -10% and maximum stamina -50 for 30s."},"Black Diablos's Desperation":{"p":2,"sk":"Desperation","lv":1,"e":"Desperation +1 — Damage +23% and defense +50 when health is below 61."}},"armor":[{"n":"Ruger Aidal Oath","p":"Head","s":"Ruger Aidal Set","r":"9–14","r14":1,"d":196,"k":[["Grace Under Pressure",1],["Suppression Recovery",2]],"ss":"Ruger Aidal's Intimidation"},{"n":"Ruger Aidal Guard","p":"Chest","s":"Ruger Aidal Set","r":"9–14","r14":1,"d":196,"k":[["Counter Boost",3],["Rejuvenation",1]],"ss":"Ruger Aidal's Intimidation"},{"n":"Ruger Aidal Verdict","p":"Arms","s":"Ruger Aidal Set","r":"9–14","r14":1,"d":196,"k":[["Stamina Conversion",2],["Rejuvenation",1],["Weakspot Follow-Up",1]],"ss":"Ruger Aidal's Intimidation"},{"n":"Ruger Aidal Devotion","p":"Waist","s":"Ruger Aidal Set","r":"9–14","r14":1,"d":196,"k":[["Stamina Conversion",2],["Weakspot Follow-Up",1],["Suppression Recovery",1]],"ss":"Ruger Aidal's Intimidation"},{"n":"Ruger Aidal Resolve","p":"Legs","s":"Ruger Aidal Set","r":"9–14","r14":1,"d":196,"k":[["Relentless Pursuit",1],["Morph Boost",2],["Adversity",1]],"ss":"Ruger Aidal's Intimidation"},{"n":"Diablos Nero Helm","p":"Head","s":"Black Diablos Set","r":"13–14","r14":1,"d":196,"k":[["Dragon Damage Up",2],["Fearless",1],["Guard Technique",1]],"ss":"Black Diablos's Rampart"},{"n":"Diablos Nero Mail","p":"Chest","s":"Black Diablos Set","r":"13–14","r14":1,"d":196,"k":[["Morph Boost",2],["Fearless",1],["Guard Technique",1]],"ss":"Black Diablos's Rampart"},{"n":"Diablos Nero Vambraces","p":"Arms","s":"Black Diablos Set","r":"13–14","r14":1,"d":196,"k":[["Stun Resistance",2],["Tremor Resistance",1]],"ss":"Black Diablos's Rampart"},{"n":"Diablos Nero Coil","p":"Waist","s":"Black Diablos Set","r":"13–14","r14":1,"d":196,"k":[["Dragon Damage Up",3],["Stun Resistance",1]],"ss":"Black Diablos's Rampart"},{"n":"Diablos Nero Greaves","p":"Legs","s":"Black Diablos Set","r":"13–14","r14":1,"d":196,"k":[["Stamina Conversion",3],["Guard Technique",1]],"ss":"Black Diablos's Rampart"},{"n":"Radiant Rath Heart Helm","p":"Head","s":"Radiant Pink Rathian Set","r":"12–14","r14":1,"d":196,"k":[["Unshaken Resolve",1],["Critical Element",2],["Grace Under Pressure",1]],"ss":"Pink Rathian's Rampage"},{"n":"Radiant Rath Heart Mail","p":"Chest","s":"Radiant Pink Rathian Set","r":"12–14","r14":1,"d":196,"k":[["Unshaken Resolve",2],["Grace Under Pressure",1],["Critical Element",1]],"ss":"Pink Rathian's Rampage"},{"n":"Radiant Rath Heart Braces","p":"Arms","s":"Radiant Pink Rathian Set","r":"12–14","r14":1,"d":196,"k":[["Insight",2],["Unshaken Resolve",1],["Grace Under Pressure",1]],"ss":"Pink Rathian's Rampage"},{"n":"Radiant Rath Heart Coil","p":"Waist","s":"Radiant Pink Rathian Set","r":"12–14","r14":1,"d":196,"k":[["Recovery Booster",1],["Poison Resistance",2]],"ss":"Pink Rathian's Rampage"},{"n":"Radiant Rath Heart Greaves","p":"Legs","s":"Radiant Pink Rathian Set","r":"12–14","r14":1,"d":196,"k":[["Recovery Booster",1],["Capacity Boost",3]],"ss":"Pink Rathian's Rampage"},{"n":"Radiant Diablos Nero Helm","p":"Head","s":"Radiant Black Diablos Set","r":"14","r14":1,"d":196,"k":[["Sturdy Guard",1],["Tremor Resistance",2]],"ss":"Black Diablos's Desperation"},{"n":"Radiant Diablos Nero Mail","p":"Chest","s":"Radiant Black Diablos Set","r":"14","r14":1,"d":196,"k":[["Insight",2],["Radiant Power Surge",1],["Suppression Recovery",1]],"ss":"Black Diablos's Desperation"},{"n":"Radiant Diablos Nero Vambraces","p":"Arms","s":"Radiant Black Diablos Set","r":"14","r14":1,"d":196,"k":[["Offensive Defense",3],["Tremor Resistance",1]],"ss":"Black Diablos's Desperation"},{"n":"Radiant Diablos Nero Coil","p":"Waist","s":"Radiant Black Diablos Set","r":"14","r14":1,"d":196,"k":[["Radiant Power Surge",2],["Suppression Recovery",1],["Insight",1]],"ss":"Black Diablos's Desperation"},{"n":"Radiant Diablos Nero Greaves","p":"Legs","s":"Radiant Black Diablos Set","r":"14","r14":1,"d":196,"k":[["Insight",2],["Radiant Power Surge",1],["Suppression Recovery",1]],"ss":"Black Diablos's Desperation"},{"n":"Radiant Odogaron Vambraces","p":"Arms","s":"Radiant Odogaron Set","r":"10–14","r14":1,"d":194,"k":[["Demonic Strength",2],["Health Cycle",1],["Instinct",1]],"ss":"Odogaron's Surge"},{"n":"Radiant Odogaron Mail","p":"Chest","s":"Radiant Odogaron Set","r":"10–14","r14":1,"d":194,"k":[["Combo Enhancement",3],["Rejuvenation",1]],"ss":"Odogaron's Surge"},{"n":"Radiant Odogaron Helm","p":"Head","s":"Radiant Odogaron Set","r":"10–14","r14":1,"d":194,"k":[["Charge Up",3],["Rejuvenation",1]],"ss":"Odogaron's Surge"},{"n":"Radiant Odogaron Coil","p":"Waist","s":"Radiant Odogaron Set","r":"10–14","r14":1,"d":194,"k":[["Demonic Strength",2],["Health Cycle",1],["Relentless Pursuit",1]],"ss":"Odogaron's Surge"},{"n":"Radiant Odogaron Greaves","p":"Legs","s":"Radiant Odogaron Set","r":"10–14","r14":1,"d":194,"k":[["Rejuvenation",1],["Health Boost",2]],"ss":"Odogaron's Surge"},{"n":"Radiant Diablos Helm","p":"Head","s":"Radiant Diablos Set","r":"11–14","r14":1,"d":194,"k":[["Tremor Resistance",1],["Pierce",2],["Battle Spirit",1]],"ss":"Diablos's Barrier"},{"n":"Radiant Diablos Mail","p":"Chest","s":"Radiant Diablos Set","r":"11–14","r14":1,"d":194,"k":[["Defense Up",1],["Bento Lover",3]],"ss":"Diablos's Barrier"},{"n":"Radiant Diablos Vambraces","p":"Arms","s":"Radiant Diablos Set","r":"11–14","r14":1,"d":194,"k":[["Pierce",2],["Battle Spirit",1],["Defense Up",1]],"ss":"Diablos's Barrier"},{"n":"Radiant Diablos Coil","p":"Waist","s":"Radiant Diablos Set","r":"11–14","r14":1,"d":194,"k":[["Flash Draw",3],["Tremor Resistance",1]],"ss":"Diablos's Barrier"},{"n":"Radiant Diablos Greaves","p":"Legs","s":"Radiant Diablos Set","r":"11–14","r14":1,"d":194,"k":[["Tremor Resistance",1],["Defense Up",2]],"ss":"Diablos's Barrier"},{"n":"Radiant Rathalos Helm","p":"Head","s":"Radiant Rathalos Set","r":"11–14","r14":1,"d":194,"k":[["Deterrence",2],["Suppression Recovery",1]],"ss":"Rathalos's Fervor"},{"n":"Radiant Rathalos Mail","p":"Chest","s":"Radiant Rathalos Set","r":"11–14","r14":1,"d":194,"k":[["Wrecker",2],["Critical Element",1],["Suppression Recovery",1]],"ss":"Rathalos's Fervor"},{"n":"Radiant Rathalos Vambraces","p":"Arms","s":"Radiant Rathalos Set","r":"11–14","r14":1,"d":194,"k":[["Fire Damage Up",3],["Suppression Recovery",1]],"ss":"Rathalos's Fervor"},{"n":"Radiant Rathalos Coil","p":"Waist","s":"Radiant Rathalos Set","r":"11–14","r14":1,"d":194,"k":[["Charge Enhancement",3],["Deterrence",1]],"ss":"Rathalos's Fervor"},{"n":"Radiant Rathalos Greaves","p":"Legs","s":"Radiant Rathalos Set","r":"11–14","r14":1,"d":194,"k":[["Adversity",1],["Fire Damage Up",2],["Critical Element",1]],"ss":"Rathalos's Fervor"},{"n":"Radiant Legiana Helm","p":"Head","s":"Radiant Legiana Set","r":"11–14","r14":1,"d":194,"k":[["Ice Damage Up",3],["Blessing",1]],"ss":"Legiana Blessing"},{"n":"Radiant Legiana Mail","p":"Chest","s":"Radiant Legiana Set","r":"11–14","r14":1,"d":194,"k":[["Charged Power Shot",3],["Ice Resistance",1]],"ss":"Legiana Blessing"},{"n":"Radiant Legiana Vambraces","p":"Arms","s":"Radiant Legiana Set","r":"11–14","r14":1,"d":194,"k":[["Ice Damage Up",1],["Ice Resistance",1],["Windproof",1]],"ss":"Legiana Blessing"},{"n":"Radiant Legiana Coil","p":"Waist","s":"Radiant Legiana Set","r":"11–14","r14":1,"d":194,"k":[["Blessing",2],["Ice Resistance",1]],"ss":"Legiana Blessing"},{"n":"Radiant Legiana Greaves","p":"Legs","s":"Radiant Legiana Set","r":"11–14","r14":1,"d":194,"k":[["Blessing",1],["Charged Power Shot",2],["Insight",1]],"ss":"Legiana Blessing"},{"n":"Radiant Baan Helm","p":"Head","s":"Radiant Baan Set","r":"12–14","r14":1,"d":194,"k":[["Tremor Resistance",1],["Grace Under Pressure",2]],"ss":"Radobaan's Fearlessness"},{"n":"Radiant Baan Mail","p":"Chest","s":"Radiant Baan Set","r":"12–14","r14":1,"d":194,"k":[["Immovable Stance",3],["Tremor Resistance",1]],"ss":"Radobaan's Fearlessness"},{"n":"Radiant Baan Vambraces","p":"Arms","s":"Radiant Baan Set","r":"12–14","r14":1,"d":194,"k":[["Intimidation",2],["Tremor Resistance",1],["Fearless",1]],"ss":"Radobaan's Fearlessness"},{"n":"Radiant Baan Coil","p":"Waist","s":"Radiant Baan Set","r":"12–14","r14":1,"d":194,"k":[["Intimidation",2],["Breaker",1],["Sleep Resistance",1]],"ss":"Radobaan's Fearlessness"},{"n":"Radiant Baan Greaves","p":"Legs","s":"Radiant Baan Set","r":"12–14","r14":1,"d":194,"k":[["Immovable Stance",2],["Fearless",1],["Sleep Resistance",1]],"ss":"Radobaan's Fearlessness"},{"n":"Baan Helm","p":"Head","s":"Baan Set","r":"7–14","r14":1,"d":192,"k":[["Charge Enhancement",2],["Fearless",1],["Bleeding Resistance",1]],"ss":"Radobaan's Bulwark"},{"n":"Baan Vambraces","p":"Arms","s":"Baan Set","r":"7–14","r14":1,"d":192,"k":[["Charge Enhancement",3],["Sleep Resistance",1]],"ss":"Radobaan's Bulwark"},{"n":"Baan Coil","p":"Waist","s":"Baan Set","r":"7–14","r14":1,"d":192,"k":[["Sleep Resistance",1],["Immovable Stance",3]],"ss":"Radobaan's Bulwark"},{"n":"Radiant Girros Mail","p":"Chest","s":"Radiant Great Girros Set","r":"7–14","r14":1,"d":192,"k":[["Thunder Damage Up",3],["Paralysis Resistance",1]],"ss":"Great Girros's Command"},{"n":"Diablos Mail","p":"Chest","s":"Diablos Set","r":"7–14","r14":1,"d":192,"k":[["Dragon Damage Up",3],["Defense Up",1]],"ss":"Diablos's Footing"},{"n":"Radiant Kadachi Helm","p":"Head","s":"Radiant Kadachi Set","r":"7–14","r14":1,"d":192,"k":[["Counter Boost",2],["Battle Spirit",1],["Thunder Resistance",1]],"ss":"Tobi-Kadachi Surge"},{"n":"Radiant Kadachi Vambraces","p":"Arms","s":"Radiant Kadachi Set","r":"7–14","r14":1,"d":192,"k":[["Bow Skill Boost",2],["Thunder Resistance",1],["Unleashed",1]],"ss":"Tobi-Kadachi Surge"},{"n":"Radiant Kadachi Greaves","p":"Legs","s":"Radiant Kadachi Set","r":"7–14","r14":1,"d":192,"k":[["Counter Boost",3],["Deterrence",1]],"ss":"Tobi-Kadachi Surge"},{"n":"Diablos Greaves","p":"Legs","s":"Diablos Set","r":"7–14","r14":1,"d":192,"k":[["Bento Lover",3],["Defense Up",1]],"ss":"Diablos's Footing"},{"n":"Radiant Kadachi Coil","p":"Waist","s":"Radiant Kadachi Set","r":"7–14","r14":1,"d":192,"k":[["Thunder Resistance",1],["Bow Skill Boost",2],["Unleashed",1]],"ss":"Tobi-Kadachi Surge"},{"n":"Baan Mail","p":"Chest","s":"Baan Set","r":"7–14","r14":1,"d":192,"k":[["Intimidation",2],["Fearless",1],["Bleeding Resistance",1]],"ss":"Radobaan's Bulwark"},{"n":"Radiant Girros Mask","p":"Head","s":"Radiant Great Girros Set","r":"7–14","r14":1,"d":192,"k":[["Combo Enhancement",2],["Radiant Sense",1],["Paralysis Resistance",1]],"ss":"Great Girros's Command"},{"n":"Radiant Girros Vambraces","p":"Arms","s":"Radiant Great Girros Set","r":"7–14","r14":1,"d":192,"k":[["Combo Enhancement",3],["Flinching-Free",1]],"ss":"Great Girros's Command"},{"n":"Odogaron Mail","p":"Chest","s":"Odogaron Set","r":"7–14","r14":1,"d":192,"k":[["Recovery Booster",1],["Demonic Strength",2],["Hunting Instinct",1]],"ss":"Odogaron's Tenacity"},{"n":"Diablos Helm","p":"Head","s":"Diablos Set","r":"7–14","r14":1,"d":192,"k":[["Tremor Resistance",2],["Defense Up",1]],"ss":"Diablos's Footing"},{"n":"Diablos Coil","p":"Waist","s":"Diablos Set","r":"7–14","r14":1,"d":192,"k":[["Pierce",2],["Guard Technique",1],["Weakspot Follow-Up",1]],"ss":"Diablos's Footing"},{"n":"Radiant Girros Coil","p":"Waist","s":"Radiant Great Girros Set","r":"7–14","r14":1,"d":192,"k":[["Thunder Damage Up",2],["Fearless",1],["Health Recovery",1]],"ss":"Great Girros's Command"},{"n":"Radiant Girros Greaves","p":"Legs","s":"Radiant Great Girros Set","r":"7–14","r14":1,"d":192,"k":[["Health Recovery",2],["Flinching-Free",1]],"ss":"Great Girros's Command"},{"n":"Diablos Vambraces","p":"Arms","s":"Diablos Set","r":"7–14","r14":1,"d":192,"k":[["Bento Lover",2],["Weakspot Follow-Up",1],["Guard Technique",1]],"ss":"Diablos's Footing"},{"n":"Baan Greaves","p":"Legs","s":"Baan Set","r":"7–14","r14":1,"d":192,"k":[["Iron Skin",2],["Bleeding Resistance",1]],"ss":"Radobaan's Bulwark"},{"n":"Radiant Kadachi Mail","p":"Chest","s":"Radiant Kadachi Set","r":"7–14","r14":1,"d":192,"k":[["Deterrence",2],["Adversity",1]],"ss":"Tobi-Kadachi Surge"},{"n":"Tzitzi Headgear","p":"Head","s":"Tzitzi-Ya-Ku Set","r":"8–14","r14":1,"d":192,"k":[["Piercing Strike",2],["Relentless Pursuit",1],["Blessing",1]],"ss":"Tzitzi-Ya-Ku's Pursuit"},{"n":"Tzitzi Mail","p":"Chest","s":"Tzitzi-Ya-Ku Set","r":"8–14","r14":1,"d":192,"k":[["Water Damage Up",3],["Blessing",1]],"ss":"Tzitzi-Ya-Ku's Pursuit"},{"n":"Tzitzi Vambraces","p":"Arms","s":"Tzitzi-Ya-Ku Set","r":"8–14","r14":1,"d":192,"k":[["Piercing Strike",3],["Sleep Resistance",1]],"ss":"Tzitzi-Ya-Ku's Pursuit"},{"n":"Tzitzi Coil","p":"Waist","s":"Tzitzi-Ya-Ku Set","r":"8–14","r14":1,"d":192,"k":[["Water Damage Up",2],["Relentless Pursuit",1],["Stun Resistance",1]],"ss":"Tzitzi-Ya-Ku's Pursuit"},{"n":"Tzitzi Greaves","p":"Legs","s":"Tzitzi-Ya-Ku Set","r":"8–14","r14":1,"d":192,"k":[["Capturing Expert",1],["Stun Resistance",1],["Blessing",1]],"ss":"Tzitzi-Ya-Ku's Pursuit"},{"n":"Lumu Hat","p":"Head","s":"Paolumu Set","r":"8–14","r14":1,"d":192,"k":[["Ammo Enhancement",2],["Windproof",1],["Flawless",1]],"ss":"Paolumu's Presence"},{"n":"Lumu Mail","p":"Chest","s":"Paolumu Set","r":"8–14","r14":1,"d":192,"k":[["Offensive Defense",3],["Blessing",1]],"ss":"Paolumu's Presence"},{"n":"Lumu Vambraces","p":"Arms","s":"Paolumu Set","r":"8–14","r14":1,"d":192,"k":[["Airborne",3],["Windproof",1]],"ss":"Paolumu's Presence"},{"n":"Lumu Coil","p":"Waist","s":"Paolumu Set","r":"8–14","r14":1,"d":192,"k":[["Health Recovery",2],["Blessing",1]],"ss":"Paolumu's Presence"},{"n":"Lumu Greaves","p":"Legs","s":"Paolumu Set","r":"8–14","r14":1,"d":192,"k":[["Offensive Defense",2],["Flawless",1],["Windproof",1]],"ss":"Paolumu's Presence"},{"n":"Odogaron Helm","p":"Head","s":"Odogaron Set","r":"7–14","r14":1,"d":192,"k":[["Stamina Conversion",2],["Hunting Instinct",1],["Recovery Booster",1]],"ss":"Odogaron's Tenacity"},{"n":"Odogaron Vambraces","p":"Arms","s":"Odogaron Set","r":"7–14","r14":1,"d":192,"k":[["Bleeding Resistance",2],["Rejuvenation",1]],"ss":"Odogaron's Tenacity"},{"n":"Odogaron Coil","p":"Waist","s":"Odogaron Set","r":"7–14","r14":1,"d":192,"k":[["Charge Up",3],["Rejuvenation",1]],"ss":"Odogaron's Tenacity"},{"n":"Odogaron Greaves","p":"Legs","s":"Odogaron Set","r":"7–14","r14":1,"d":192,"k":[["Charge Up",2],["Weakspot Exploit",1],["Recovery Booster",1]],"ss":"Odogaron's Tenacity"},{"n":"Legiana Helm","p":"Head","s":"Legiana Set","r":"8–14","r14":1,"d":192,"k":[["Ice Resistance",2],["Blessing",1]],"ss":"Legiana Dance"},{"n":"Legiana Mail","p":"Chest","s":"Legiana Set","r":"8–14","r14":1,"d":192,"k":[["Flash Draw",2],["Weakspot Exploit",1],["Windproof",1]],"ss":"Legiana Dance"},{"n":"Legiana Vambraces","p":"Arms","s":"Legiana Set","r":"8–14","r14":1,"d":192,"k":[["Ice Damage Up",2],["Weakspot Exploit",1],["Blessing",1]],"ss":"Legiana Dance"},{"n":"Legiana Coil","p":"Waist","s":"Legiana Set","r":"8–14","r14":1,"d":192,"k":[["Blessing",2],["Ice Damage Up",1]],"ss":"Legiana Dance"},{"n":"Legiana Greaves","p":"Legs","s":"Legiana Set","r":"8–14","r14":1,"d":192,"k":[["Ammo Enhancement",2],["Suppression Recovery",1],["Critical Element",1]],"ss":"Legiana Dance"},{"n":"Rath Heart Helm","p":"Head","s":"Pink Rathian Set","r":"9–14","r14":1,"d":192,"k":[["Fire Damage Up",2],["Hunting Instinct",1],["Health Boost",1]],"ss":"Pink Rathian's Acuity"},{"n":"Rath Heart Mail","p":"Chest","s":"Pink Rathian Set","r":"9–14","r14":1,"d":192,"k":[["Poison Resistance",2],["Recovery Booster",1]],"ss":"Pink Rathian's Acuity"},{"n":"Rath Heart Braces","p":"Arms","s":"Pink Rathian Set","r":"9–14","r14":1,"d":192,"k":[["Capacity Boost",2],["Hunting Instinct",1],["Recovery Booster",1]],"ss":"Pink Rathian's Acuity"},{"n":"Rath Heart Coil","p":"Waist","s":"Pink Rathian Set","r":"9–14","r14":1,"d":192,"k":[["Capacity Boost",2],["Insight",1],["Health Boost",1]],"ss":"Pink Rathian's Acuity"},{"n":"Rath Heart Greaves","p":"Legs","s":"Pink Rathian Set","r":"9–14","r14":1,"d":192,"k":[["Instinct",1],["Spirit Bind Blade",2],["Recovery Booster",1]],"ss":"Pink Rathian's Acuity"},{"n":"Radiant Lumu Hat","p":"Head","s":"Radiant Paolumu Set","r":"9–14","r14":1,"d":192,"k":[["Charged Power Shot",1],["Item Master",1],["Blessing",1]],"ss":"Paolumu's Airflow"},{"n":"Radiant Lumu Mail","p":"Chest","s":"Radiant Paolumu Set","r":"9–14","r14":1,"d":192,"k":[["Grace Under Pressure",2],["Item Master",1]],"ss":"Paolumu's Airflow"},{"n":"Radiant Lumu Vambraces","p":"Arms","s":"Radiant Paolumu Set","r":"9–14","r14":1,"d":192,"k":[["Charged Power Shot",2],["Ballistics",1],["Gathering Master",1]],"ss":"Paolumu's Airflow"},{"n":"Radiant Lumu Coil","p":"Waist","s":"Radiant Paolumu Set","r":"9–14","r14":1,"d":192,"k":[["Airborne",3],["Item Master",1]],"ss":"Paolumu's Airflow"},{"n":"Radiant Lumu Greaves","p":"Legs","s":"Radiant Paolumu Set","r":"9–14","r14":1,"d":192,"k":[["Airborne",2],["Radiant Sense",1],["Blessing",1]],"ss":"Paolumu's Airflow"},{"n":"Radiant Tzitzi Headgear","p":"Head","s":"Radiant Tzitzi-Ya-Ku Set","r":"10–14","r14":1,"d":192,"k":[["Water Damage Up",1],["Health Recovery",1],["Item Master",1]],"ss":"Tzitzi-Ya-Ku's Precision"},{"n":"Radiant Tzitzi Mail","p":"Chest","s":"Radiant Tzitzi-Ya-Ku Set","r":"10–14","r14":1,"d":192,"k":[["Item Master",2],["Piercing Strike",1]],"ss":"Tzitzi-Ya-Ku's Precision"},{"n":"Radiant Tzitzi Vambraces","p":"Arms","s":"Radiant Tzitzi-Ya-Ku Set","r":"10–14","r14":1,"d":192,"k":[["Health Recovery",1],["Sleep Resistance",2]],"ss":"Tzitzi-Ya-Ku's Precision"},{"n":"Radiant Tzitzi Coil","p":"Waist","s":"Radiant Tzitzi-Ya-Ku Set","r":"10–14","r14":1,"d":192,"k":[["Health Recovery",1],["Piercing Strike",3]],"ss":"Tzitzi-Ya-Ku's Precision"},{"n":"Radiant Tzitzi Greaves","p":"Legs","s":"Radiant Tzitzi-Ya-Ku Set","r":"10–14","r14":1,"d":192,"k":[["Sleep Resistance",1],["Water Damage Up",3]],"ss":"Tzitzi-Ya-Ku's Precision"},{"n":"Alloy Helm","p":"Head","s":"Alloy Set","r":"3–14","r14":1,"d":190,"k":[["Water Resistance",1],["Offensive Defense",2],["Breaker",1]],"ss":"Alloy Barrier"},{"n":"Alloy Mail","p":"Chest","s":"Alloy Set","r":"3–14","r14":1,"d":190,"k":[["Immovable Stance",1],["Breaker",1],["Poison Resistance",1]],"ss":"Alloy Barrier"},{"n":"Alloy Vambraces","p":"Arms","s":"Alloy Set","r":"3–14","r14":1,"d":190,"k":[["Windproof",1],["Defense Up",1]],"ss":"Alloy Barrier"},{"n":"Alloy Coil","p":"Waist","s":"Alloy Set","r":"3–14","r14":1,"d":190,"k":[["Windproof",1],["Immovable Stance",1],["Water Resistance",1]],"ss":"Alloy Barrier"},{"n":"Alloy Greaves","p":"Legs","s":"Alloy Set","r":"3–14","r14":1,"d":190,"k":[["Offensive Defense",1],["Defense Up",1],["Poison Resistance",1]],"ss":"Alloy Barrier"},{"n":"Anja Helm","p":"Head","s":"Anjanath Set","r":"3–14","r14":1,"d":190,"k":[["Weakspot Follow-Up",1],["Wrecker",2],["Quick-Bite",1]],"ss":"Anjanath Ember"},{"n":"Anja Mail","p":"Chest","s":"Anjanath Set","r":"3–14","r14":1,"d":190,"k":[["Fire Resistance",1],["Charge Enhancement",2],["Weakspot Follow-Up",1]],"ss":"Anjanath Ember"},{"n":"Anja Vambraces","p":"Arms","s":"Anjanath Set","r":"3–14","r14":1,"d":190,"k":[["Weakspot Follow-Up",1],["Health Cycle",1],["Quick-Bite",1]],"ss":"Anjanath Ember"},{"n":"Anja Coil","p":"Waist","s":"Anjanath Set","r":"3–14","r14":1,"d":190,"k":[["Fire Damage Up",2],["Health Cycle",1],["Quick-Bite",1]],"ss":"Anjanath Ember"},{"n":"Anja Greaves","p":"Legs","s":"Anjanath Set","r":"3–14","r14":1,"d":190,"k":[["Fire Damage Up",1],["Health Cycle",1],["Adversity",1]],"ss":"Anjanath Ember"},{"n":"Radiant Rathian Helm","p":"Head","s":"Radiant Rathian Set","r":"3–14","r14":1,"d":190,"k":[["Recovery Booster",1],["Flash Draw",3]],"ss":"Rathian's Instinct"},{"n":"Radiant Rathian Mail","p":"Chest","s":"Radiant Rathian Set","r":"3–14","r14":1,"d":190,"k":[["Radiant Sense",1],["Spirit Bind Blade",2],["Recovery Booster",1]],"ss":"Rathian's Instinct"},{"n":"Radiant Rathian Vambraces","p":"Arms","s":"Radiant Rathian Set","r":"3–14","r14":1,"d":190,"k":[["Airborne",1],["Health Boost",1],["Poison Resistance",1]],"ss":"Rathian's Instinct"},{"n":"Radiant Rathian Coil","p":"Waist","s":"Radiant Rathian Set","r":"3–14","r14":1,"d":190,"k":[["Radiant Sense",1],["Health Boost",1],["Botanical Expert",1]],"ss":"Rathian's Instinct"},{"n":"Radiant Rathian Greaves","p":"Legs","s":"Radiant Rathian Set","r":"3–14","r14":1,"d":190,"k":[["Flash Draw",2],["Hunting Instinct",1],["Botanical Expert",1]],"ss":"Rathian's Instinct"},{"n":"Hornetaur Helm","p":"Head","s":"Hornetaur Set","r":"4–14","r14":1,"d":190,"k":[["Dragon Resistance",1],["Carving Pro",1]],"ss":"Hornetaur Might"},{"n":"Hornetaur Mail","p":"Chest","s":"Hornetaur Set","r":"4–14","r14":1,"d":190,"k":[["Bento Lover",1],["Weakspot Follow-Up",1],["Thrifty Meal",1]],"ss":"Hornetaur Might"},{"n":"Hornetaur Vambraces","p":"Arms","s":"Hornetaur Set","r":"4–14","r14":1,"d":190,"k":[["Critical Element",1],["Dragon Damage Up",2],["Health Boost",1]],"ss":"Hornetaur Might"},{"n":"Hornetaur Coil","p":"Waist","s":"Hornetaur Set","r":"4–14","r14":1,"d":190,"k":[["Dragon Damage Up",1],["Weakspot Follow-Up",1],["Thrifty Meal",1]],"ss":"Hornetaur Might"},{"n":"Hornetaur Greaves","p":"Legs","s":"Hornetaur Set","r":"4–14","r14":1,"d":190,"k":[["Dragon Resistance",1],["Health Boost",1]],"ss":"Hornetaur Might"},{"n":"Radiant Jagras Helm","p":"Head","s":"Radiant Great Jagras Set","r":"4–14","r14":1,"d":190,"k":[["Charge Up",1],["Breaker",1],["Insight",1]],"ss":"Great Jagras's Roll"},{"n":"Radiant Jagras Mail","p":"Chest","s":"Radiant Great Jagras Set","r":"4–14","r14":1,"d":190,"k":[["Charge Up",2],["Stun Resistance",1],["Unleashed",1]],"ss":"Great Jagras's Roll"},{"n":"Radiant Jagras Vambraces","p":"Arms","s":"Radiant Great Jagras Set","r":"4–14","r14":1,"d":190,"k":[["Insight",2],["Bento Lover",1]],"ss":"Great Jagras's Roll"},{"n":"Radiant Jagras Coil","p":"Waist","s":"Radiant Great Jagras Set","r":"4–14","r14":1,"d":190,"k":[["Bento Lover",2],["Thrifty Meal",1],["Unleashed",1]],"ss":"Great Jagras's Roll"},{"n":"Radiant Jagras Greaves","p":"Legs","s":"Radiant Great Jagras Set","r":"4–14","r14":1,"d":190,"k":[["Breaker",1],["Stun Resistance",1],["Thrifty Meal",1]],"ss":"Great Jagras's Roll"},{"n":"Radiant Pukei Hood","p":"Head","s":"Radiant Pukei-Pukei Set","r":"4–14","r14":1,"d":190,"k":[["Charged Power Shot",2],["Improviser",1],["Flawless",1]],"ss":"Pukei-Pukei Territory"},{"n":"Radiant Pukei Mail","p":"Chest","s":"Radiant Pukei-Pukei Set","r":"4–14","r14":1,"d":190,"k":[["Bow Skill Boost",2],["Suppression Recovery",1],["Hunting Instinct",1]],"ss":"Pukei-Pukei Territory"},{"n":"Radiant Pukei Vambraces","p":"Arms","s":"Radiant Pukei-Pukei Set","r":"4–14","r14":1,"d":190,"k":[["Hunting Instinct",1],["Item Master",1],["Suppression Recovery",1]],"ss":"Pukei-Pukei Territory"},{"n":"Radiant Pukei Coil","p":"Waist","s":"Radiant Pukei-Pukei Set","r":"4–14","r14":1,"d":190,"k":[["Hunting Instinct",1],["Stamina Conversion",1],["Item Master",1]],"ss":"Pukei-Pukei Territory"},{"n":"Radiant Pukei Greaves","p":"Legs","s":"Radiant Pukei-Pukei Set","r":"4–14","r14":1,"d":190,"k":[["Bow Skill Boost",2],["Improviser",1],["Flawless",1]],"ss":"Pukei-Pukei Territory"},{"n":"Butterfly Vertex","p":"Head","s":"Butterfly Set","r":"4–14","r14":1,"d":190,"k":[["Airborne",2],["Insight",1],["Improviser",1]],"ss":"Butterfly Bond"},{"n":"Butterfly Thorax","p":"Chest","s":"Butterfly Set","r":"4–14","r14":1,"d":190,"k":[["Counter Boost",1],["Insight",1],["Improviser",1]],"ss":"Butterfly Bond"},{"n":"Butterfly Brachia","p":"Arms","s":"Butterfly Set","r":"4–14","r14":1,"d":190,"k":[["Sleep Resistance",1],["Counter Boost",1],["Botanical Expert",1]],"ss":"Butterfly Bond"},{"n":"Butterfly Elytra","p":"Waist","s":"Butterfly Set","r":"4–14","r14":1,"d":190,"k":[["Sleep Resistance",1],["Honey Harvester",1]],"ss":"Butterfly Bond"},{"n":"Butterfly Crura","p":"Legs","s":"Butterfly Set","r":"4–14","r14":1,"d":190,"k":[["Airborne",1],["Ballistics",1],["Botanical Expert",1]],"ss":"Butterfly Bond"},{"n":"King Beetle Vertex","p":"Head","s":"King Beetle Set","r":"4–14","r14":1,"d":190,"k":[["Stamina Conversion",1],["Honey Harvester",1],["Sleep Resistance",1]],"ss":"Monocerus Divinity"},{"n":"King Beetle Thorax","p":"Chest","s":"King Beetle Set","r":"4–14","r14":1,"d":190,"k":[["Blessing",1],["Capacity Boost",3]],"ss":"Monocerus Divinity"},{"n":"King Beetle Brachia","p":"Arms","s":"King Beetle Set","r":"4–14","r14":1,"d":190,"k":[["Flawless",1],["Ammo Enhancement",2],["Blessing",1]],"ss":"Monocerus Divinity"},{"n":"King Beetle Elytra","p":"Waist","s":"King Beetle Set","r":"4–14","r14":1,"d":190,"k":[["Geo Expert",1],["Sleep Resistance",1]],"ss":"Monocerus Divinity"},{"n":"King Beetle Crura","p":"Legs","s":"King Beetle Set","r":"4–14","r14":1,"d":190,"k":[["Capacity Boost",1],["Geo Expert",1],["Blessing",1]],"ss":"Monocerus Divinity"},{"n":"High Metal Helm","p":"Head","s":"High Metal Set","r":"4–14","r14":1,"d":190,"k":[["Roar Resistance",1],["Gathering Master",1]],"ss":"Silence of the Veins"},{"n":"High Metal Mail","p":"Chest","s":"High Metal Set","r":"4–14","r14":1,"d":190,"k":[["Ice Damage Up",3],["Defense Up",1]],"ss":"Silence of the Veins"},{"n":"High Metal Braces","p":"Arms","s":"High Metal Set","r":"4–14","r14":1,"d":190,"k":[["Ice Resistance",1],["Morph Boost",2],["Relentless Pursuit",1]],"ss":"Silence of the Veins"},{"n":"High Metal Coil","p":"Waist","s":"High Metal Set","r":"4–14","r14":1,"d":190,"k":[["Morph Boost",2],["Relentless Pursuit",1],["Defense Up",1]],"ss":"Silence of the Veins"},{"n":"High Metal Greaves","p":"Legs","s":"High Metal Set","r":"4–14","r14":1,"d":190,"k":[["Roar Resistance",1],["Ice Damage Up",2],["Relentless Pursuit",1]],"ss":"Silence of the Veins"},{"n":"Kadachi Helm","p":"Head","s":"Kadachi Set","r":"5–14","r14":1,"d":190,"k":[["Deterrence",1],["Thunder Damage Up",3]],"ss":"Tobi-Kadachi Thunderplate"},{"n":"Kadachi Mail","p":"Chest","s":"Kadachi Set","r":"5–14","r14":1,"d":190,"k":[["Thunder Resistance",1],["Stamina Conversion",3]],"ss":"Tobi-Kadachi Thunderplate"},{"n":"Kadachi Vambraces","p":"Arms","s":"Kadachi Set","r":"5–14","r14":1,"d":190,"k":[["Thunder Resistance",1],["Blessing",2]],"ss":"Tobi-Kadachi Thunderplate"},{"n":"Kadachi Coil","p":"Waist","s":"Kadachi Set","r":"5–14","r14":1,"d":190,"k":[["Thunder Damage Up",1],["Critical Element",1],["Deterrence",1]],"ss":"Tobi-Kadachi Thunderplate"},{"n":"Kadachi Greaves","p":"Legs","s":"Kadachi Set","r":"5–14","r14":1,"d":190,"k":[["Stamina Conversion",1],["Unleashed",1],["Master Climber",1]],"ss":"Tobi-Kadachi Thunderplate"},{"n":"Radiant Anja Helm","p":"Head","s":"Radiant Anjanath Set","r":"5–14","r14":1,"d":190,"k":[["Flash Draw",1],["Quick-Bite",1],["Adversity",1]],"ss":"Anjanath's Wrath"},{"n":"Radiant Anja Mail","p":"Chest","s":"Radiant Anjanath Set","r":"5–14","r14":1,"d":190,"k":[["Fire Resistance",1],["Health Cycle",2]],"ss":"Anjanath's Wrath"},{"n":"Radiant Anja Vambraces","p":"Arms","s":"Radiant Anjanath Set","r":"5–14","r14":1,"d":190,"k":[["Wrecker",2],["Fire Resistance",1],["Breaker",1]],"ss":"Anjanath's Wrath"},{"n":"Radiant Anja Coil","p":"Waist","s":"Radiant Anjanath Set","r":"5–14","r14":1,"d":190,"k":[["Charge Enhancement",1],["Breaker",1],["Quick-Bite",1]],"ss":"Anjanath's Wrath"},{"n":"Radiant Anja Greaves","p":"Legs","s":"Radiant Anjanath Set","r":"5–14","r14":1,"d":190,"k":[["Charge Enhancement",2],["Fire Resistance",1],["Hunting Instinct",1]],"ss":"Anjanath's Wrath"},{"n":"Ingot Helm","p":"Head","s":"Ingot Set","r":"5–14","r14":1,"d":190,"k":[["Intimidation",2],["Windproof",1],["Fearless",1]],"ss":"Ingot Blast Shield"},{"n":"Ingot Mail","p":"Chest","s":"Ingot Set","r":"5–14","r14":1,"d":190,"k":[["Blast Resistance",1],["Defense Up",2]],"ss":"Ingot Blast Shield"},{"n":"Ingot Vambraces","p":"Arms","s":"Ingot Set","r":"5–14","r14":1,"d":190,"k":[["Offensive Defense",1],["Grace Under Pressure",1],["Blast Resistance",1]],"ss":"Ingot Blast Shield"},{"n":"Ingot Coil","p":"Waist","s":"Ingot Set","r":"5–14","r14":1,"d":190,"k":[["Offensive Defense",2],["Windproof",1],["Fearless",1]],"ss":"Ingot Blast Shield"},{"n":"Ingot Greaves","p":"Legs","s":"Ingot Set","r":"5–14","r14":1,"d":190,"k":[["Defense Up",1],["Thunder Damage Up",2],["Fearless",1]],"ss":"Ingot Blast Shield"},{"n":"Radiant Kulu Headpiece","p":"Head","s":"Radiant Kulu-Ya-Ku Set","r":"5–14","r14":1,"d":190,"k":[["Demonic Strength",2],["Item Master",1],["Weakspot Exploit",1]],"ss":"Kulu-Ya-Ku's Skill"},{"n":"Radiant Kulu Mail","p":"Chest","s":"Radiant Kulu-Ya-Ku Set","r":"5–14","r14":1,"d":190,"k":[["Combo Enhancement",1],["Insight",1],["Grace Under Pressure",1]],"ss":"Kulu-Ya-Ku's Skill"},{"n":"Radiant Kulu Vambraces","p":"Arms","s":"Radiant Kulu-Ya-Ku Set","r":"5–14","r14":1,"d":190,"k":[["Item Master",2],["Fire Resistance",1]],"ss":"Kulu-Ya-Ku's Skill"},{"n":"Radiant Kulu Coil","p":"Waist","s":"Radiant Kulu-Ya-Ku Set","r":"5–14","r14":1,"d":190,"k":[["Counter Boost",2],["Grace Under Pressure",1],["Insight",1]],"ss":"Kulu-Ya-Ku's Skill"},{"n":"Radiant Kulu Greaves","p":"Legs","s":"Radiant Kulu-Ya-Ku Set","r":"5–14","r14":1,"d":190,"k":[["Combo Enhancement",2],["Fire Resistance",1],["Weakspot Exploit",1]],"ss":"Kulu-Ya-Ku's Skill"},{"n":"Radiant Barroth Helm","p":"Head","s":"Radiant Barroth Set","r":"5–14","r14":1,"d":190,"k":[["Capacity Boost",2],["Guard Technique",1],["Radiant Sense",1]],"ss":"Barroth's Resolve"},{"n":"Radiant Barroth Mail","p":"Chest","s":"Radiant Barroth Set","r":"5–14","r14":1,"d":190,"k":[["Guard Technique",2],["Stun Resistance",1]],"ss":"Barroth's Resolve"},{"n":"Radiant Barroth Vambraces","p":"Arms","s":"Radiant Barroth Set","r":"5–14","r14":1,"d":190,"k":[["Immovable Stance",2],["Stun Resistance",1],["Battle Spirit",1]],"ss":"Barroth's Resolve"},{"n":"Radiant Barroth Coil","p":"Waist","s":"Radiant Barroth Set","r":"5–14","r14":1,"d":190,"k":[["Capacity Boost",1],["Battle Spirit",1],["Defense Up",1]],"ss":"Barroth's Resolve"},{"n":"Radiant Barroth Greaves","p":"Legs","s":"Radiant Barroth Set","r":"5–14","r14":1,"d":190,"k":[["Pierce",2],["Guard Technique",1],["Weakspot Follow-Up",1]],"ss":"Barroth's Resolve"},{"n":"Radiant Jyura Helm","p":"Head","s":"Radiant Jyuratodus Set","r":"6–14","r14":1,"d":190,"k":[["Flinching-Free",2],["Water Resistance",1]],"ss":"Jyuratodus Flowmend"},{"n":"Radiant Jyura Mail","p":"Chest","s":"Radiant Jyuratodus Set","r":"6–14","r14":1,"d":190,"k":[["Piercing Strike",2],["Health Recovery",1],["Radiant Sense",1]],"ss":"Jyuratodus Flowmend"},{"n":"Radiant Jyura Vambraces","p":"Arms","s":"Radiant Jyuratodus Set","r":"6–14","r14":1,"d":190,"k":[["Water Damage Up",2],["Health Recovery",1],["Hunting Instinct",1]],"ss":"Jyuratodus Flowmend"},{"n":"Radiant Jyura Coil","p":"Waist","s":"Radiant Jyuratodus Set","r":"6–14","r14":1,"d":190,"k":[["Piercing Strike",1],["Hunting Instinct",1],["Water Resistance",1]],"ss":"Jyuratodus Flowmend"},{"n":"Radiant Jyura Greaves","p":"Legs","s":"Radiant Jyuratodus Set","r":"6–14","r14":1,"d":190,"k":[["Water Damage Up",1],["Radiant Sense",1],["Health Recovery",1]],"ss":"Jyuratodus Flowmend"},{"n":"Rathian Helm","p":"Head","s":"Rathian Set","r":"6–14","r14":1,"d":190,"k":[["Spirit Bind Blade",2],["Hunting Instinct",1],["Botanical Expert",1]],"ss":"Rathian Vigor"},{"n":"Rathian Mail","p":"Chest","s":"Rathian Set","r":"6–14","r14":1,"d":190,"k":[["Airborne",2],["Poison Resistance",1],["Relentless Pursuit",1]],"ss":"Rathian Vigor"},{"n":"Rathian Vambraces","p":"Arms","s":"Rathian Set","r":"6–14","r14":1,"d":190,"k":[["Flash Draw",2],["Botanical Expert",1],["Relentless Pursuit",1]],"ss":"Rathian Vigor"},{"n":"Rathian Coil","p":"Waist","s":"Rathian Set","r":"6–14","r14":1,"d":190,"k":[["Flawless",1],["Roar Resistance",1],["Spirit Bind Blade",2]],"ss":"Rathian Vigor"},{"n":"Rathian Greaves","p":"Legs","s":"Rathian Set","r":"6–14","r14":1,"d":190,"k":[["Health Boost",2],["Roar Resistance",1]],"ss":"Rathian Vigor"},{"n":"Rathalos Helm","p":"Head","s":"Rathalos Set","r":"6–14","r14":1,"d":190,"k":[["Fire Damage Up",1],["Breaker",1],["Deterrence",1]],"ss":"Rathalos's Weakness"},{"n":"Rathalos Mail","p":"Chest","s":"Rathalos Set","r":"6–14","r14":1,"d":190,"k":[["Fire Damage Up",3],["Health Cycle",1]],"ss":"Rathalos's Weakness"},{"n":"Rathalos Vambraces","p":"Arms","s":"Rathalos Set","r":"6–14","r14":1,"d":190,"k":[["Deterrence",2],["Fire Resistance",1]],"ss":"Rathalos's Weakness"},{"n":"Rathalos Coil","p":"Waist","s":"Rathalos Set","r":"6–14","r14":1,"d":190,"k":[["Wrecker",2],["Weakspot Exploit",1],["Fire Resistance",1]],"ss":"Rathalos's Weakness"},{"n":"Rathalos Greaves","p":"Legs","s":"Rathalos Set","r":"6–14","r14":1,"d":190,"k":[["Fire Resistance",1],["Wrecker",2],["Breaker",1]],"ss":"Rathalos's Weakness"},{"n":"Jagras Helm","p":"Head","s":"Great Jagras Set","r":"1–14","r14":1,"d":188,"k":[["Stun Resistance",1],["Bento Lover",2],["Fearless",1]],"ss":"Great Jagras Resistance"},{"n":"Jagras Mail","p":"Chest","s":"Great Jagras Set","r":"1–14","r14":1,"d":188,"k":[["Fearless",1],["Stun Resistance",1],["Deterrence",1]],"ss":"Great Jagras Resistance"},{"n":"Jagras Vambraces","p":"Arms","s":"Great Jagras Set","r":"1–14","r14":1,"d":188,"k":[["Spirit Bind Blade",2],["Deterrence",1],["Relentless Pursuit",1]],"ss":"Great Jagras Resistance"},{"n":"Jagras Coil","p":"Waist","s":"Great Jagras Set","r":"1–14","r14":1,"d":188,"k":[["Flash Draw",1],["Thrifty Meal",1]],"ss":"Great Jagras Resistance"},{"n":"Jagras Greaves","p":"Legs","s":"Great Jagras Set","r":"1–14","r14":1,"d":188,"k":[["Bento Lover",1],["Deterrence",1],["Adversity",1]],"ss":"Great Jagras Resistance"},{"n":"Kulu Headpiece","p":"Head","s":"Kulu-Ya-Ku Set","r":"1–14","r14":1,"d":188,"k":[["Insight",2],["Carve Master",1]],"ss":"Kulu-Ya-Ku Flash Attack"},{"n":"Kulu Mail","p":"Chest","s":"Kulu-Ya-Ku Set","r":"1–14","r14":1,"d":188,"k":[["Weakspot Exploit",1],["Fire Resistance",1],["Thrifty Meal",1]],"ss":"Kulu-Ya-Ku Flash Attack"},{"n":"Kulu Vambraces","p":"Arms","s":"Kulu-Ya-Ku Set","r":"1–14","r14":1,"d":188,"k":[["Item Master",1],["Insight",1],["Recovery Booster",1]],"ss":"Kulu-Ya-Ku Flash Attack"},{"n":"Kulu Coil","p":"Waist","s":"Kulu-Ya-Ku Set","r":"1–14","r14":1,"d":188,"k":[["Fire Resistance",1],["Combo Enhancement",2],["Weakspot Exploit",1]],"ss":"Kulu-Ya-Ku Flash Attack"},{"n":"Kulu Greaves","p":"Legs","s":"Kulu-Ya-Ku Set","r":"1–14","r14":1,"d":188,"k":[["Demonic Strength",2],["Item Master",1],["Weakspot Exploit",1]],"ss":"Kulu-Ya-Ku Flash Attack"},{"n":"Pukei Hood","p":"Head","s":"Pukei-Pukei Set","r":"1–14","r14":1,"d":188,"k":[["Ballistics",1],["Bow Skill Boost",2],["Botanical Expert",1]],"ss":"Pukei-Pukei Tailwhip"},{"n":"Pukei Mail","p":"Chest","s":"Pukei-Pukei Set","r":"1–14","r14":1,"d":188,"k":[["Charged Power Shot",1],["Improviser",1],["Botanical Expert",1]],"ss":"Pukei-Pukei Tailwhip"},{"n":"Pukei Vambraces","p":"Arms","s":"Pukei-Pukei Set","r":"1–14","r14":1,"d":188,"k":[["Battle Spirit",1],["Poison Resistance",1],["Improviser",1]],"ss":"Pukei-Pukei Tailwhip"},{"n":"Pukei Coil","p":"Waist","s":"Pukei-Pukei Set","r":"1–14","r14":1,"d":188,"k":[["Poison Resistance",1],["Charged Power Shot",3]],"ss":"Pukei-Pukei Tailwhip"},{"n":"Pukei Greaves","p":"Legs","s":"Pukei-Pukei Set","r":"1–14","r14":1,"d":188,"k":[["Battle Spirit",1],["Botanical Expert",1],["Improviser",1]],"ss":"Pukei-Pukei Tailwhip"},{"n":"Chainmail Headgear","p":"Head","s":"Chainmail Set","r":"1–14","r14":1,"d":188,"k":[["Ice Damage Up",1],["Water Resistance",1],["Health Recovery",1]],"ss":"Coldsteel Craft"},{"n":"Chainmail Vest","p":"Chest","s":"Chainmail Set","r":"1–14","r14":1,"d":188,"k":[["Water Resistance",1],["Guard Technique",1]],"ss":"Coldsteel Craft"},{"n":"Chainmail Gloves","p":"Arms","s":"Chainmail Set","r":"1–14","r14":1,"d":188,"k":[["Charge Enhancement",1],["Water Resistance",1],["Guard Technique",1]],"ss":"Coldsteel Craft"},{"n":"Chainmail Belt","p":"Waist","s":"Chainmail Set","r":"1–14","r14":1,"d":188,"k":[["Unleashed",1],["Ice Damage Up",2],["Health Recovery",1]],"ss":"Coldsteel Craft"},{"n":"Chainmail Trousers","p":"Legs","s":"Chainmail Set","r":"1–14","r14":1,"d":188,"k":[["Intimidation",2],["Health Recovery",1],["Unleashed",1]],"ss":"Coldsteel Craft"},{"n":"Leather Headgear","p":"Head","s":"Leather Set","r":"1–14","r14":1,"d":188,"k":[["Item Master",1],["Recovery Booster",1]],"ss":"Compound Fiber"},{"n":"Leather Vest","p":"Chest","s":"Leather Set","r":"1–14","r14":1,"d":188,"k":[["Critical Element",2],["Item Master",1]],"ss":"Compound Fiber"},{"n":"Leather Gloves","p":"Arms","s":"Leather Set","r":"1–14","r14":1,"d":188,"k":[["Piercing Strike",1],["Fire Resistance",1],["Iron Skin",1]],"ss":"Compound Fiber"},{"n":"Leather Belt","p":"Waist","s":"Leather Set","r":"1–14","r14":1,"d":188,"k":[["Fire Resistance",1],["Master Climber",1]],"ss":"Compound Fiber"},{"n":"Leather Pants","p":"Legs","s":"Leather Set","r":"1–14","r14":1,"d":188,"k":[["Iron Skin",1],["Piercing Strike",2],["Ballistics",1]],"ss":"Compound Fiber"},{"n":"Barroth Helm","p":"Head","s":"Barroth Set","r":"2–14","r14":1,"d":188,"k":[["Battle Spirit",1],["Immovable Stance",2],["Stun Resistance",1]],"ss":"Barroth Mudguard"},{"n":"Barroth Mail","p":"Chest","s":"Barroth Set","r":"2–14","r14":1,"d":188,"k":[["Battle Spirit",1],["Pierce",2],["Defense Up",1]],"ss":"Barroth Mudguard"},{"n":"Barroth Vambraces","p":"Arms","s":"Barroth Set","r":"2–14","r14":1,"d":188,"k":[["Stun Resistance",1],["Guard Technique",1]],"ss":"Barroth Mudguard"},{"n":"Barroth Coil","p":"Waist","s":"Barroth Set","r":"2–14","r14":1,"d":188,"k":[["Immovable Stance",1],["Defense Up",2]],"ss":"Barroth Mudguard"},{"n":"Barroth Greaves","p":"Legs","s":"Barroth Set","r":"2–14","r14":1,"d":188,"k":[["Battle Spirit",1],["Guard Technique",1],["Defense Up",1]],"ss":"Barroth Mudguard"},{"n":"Jyura Helm","p":"Head","s":"Jyuratodus Set","r":"2–14","r14":1,"d":188,"k":[["Unleashed",1],["Water Damage Up",2],["Health Recovery",1]],"ss":"Jyuratodus Aquaguard"},{"n":"Jyura Mail","p":"Chest","s":"Jyuratodus Set","r":"2–14","r14":1,"d":188,"k":[["Water Damage Up",1],["Ice Resistance",1],["Health Boost",1]],"ss":"Jyuratodus Aquaguard"},{"n":"Jyura Vambraces","p":"Arms","s":"Jyuratodus Set","r":"2–14","r14":1,"d":188,"k":[["Unleashed",1],["Charge Up",2],["Ice Resistance",1]],"ss":"Jyuratodus Aquaguard"},{"n":"Jyura Coil","p":"Waist","s":"Jyuratodus Set","r":"2–14","r14":1,"d":188,"k":[["Charge Up",1],["Ice Resistance",1],["Health Recovery",1]],"ss":"Jyuratodus Aquaguard"},{"n":"Jyura Greaves","p":"Legs","s":"Jyuratodus Set","r":"2–14","r14":1,"d":188,"k":[["Unleashed",1],["Suppression Recovery",1],["Health Recovery",1]],"ss":"Jyuratodus Aquaguard"},{"n":"Girros Mask","p":"Head","s":"Great Girros Set","r":"2–14","r14":1,"d":188,"k":[["Critical Element",2],["Paralysis Resistance",1]],"ss":"Great Girros Ambush"},{"n":"Girros Mail","p":"Chest","s":"Great Girros Set","r":"2–14","r14":1,"d":188,"k":[["Thunder Damage Up",1],["Improviser",1],["Health Boost",1]],"ss":"Great Girros Ambush"},{"n":"Girros Vambraces","p":"Arms","s":"Great Girros Set","r":"2–14","r14":1,"d":188,"k":[["Thunder Damage Up",2],["Deterrence",1],["Unleashed",1]],"ss":"Great Girros Ambush"},{"n":"Girros Coil","p":"Waist","s":"Great Girros Set","r":"2–14","r14":1,"d":188,"k":[["Relentless Pursuit",2],["Buddy Boost",1]],"ss":"Great Girros Ambush"},{"n":"Girros Greaves","p":"Legs","s":"Great Girros Set","r":"2–14","r14":1,"d":188,"k":[["Critical Element",1],["Paralysis Resistance",1],["Health Boost",1]],"ss":"Great Girros Ambush"},{"n":"Bone Helm","p":"Head","s":"Bone Set","r":"2–14","r14":1,"d":188,"k":[["Morph Boost",2],["Health Boost",1],["Breaker",1]],"ss":"Sepulcros Divinity"},{"n":"Bone Mail","p":"Chest","s":"Bone Set","r":"2–14","r14":1,"d":188,"k":[["Dragon Damage Up",1],["Health Recovery",1],["Health Boost",1]],"ss":"Sepulcros Divinity"},{"n":"Bone Vambraces","p":"Arms","s":"Bone Set","r":"2–14","r14":1,"d":188,"k":[["Breaker",1],["Specimen Expert",1],["Health Recovery",1]],"ss":"Sepulcros Divinity"},{"n":"Bone Coil","p":"Waist","s":"Bone Set","r":"2–14","r14":1,"d":188,"k":[["Specimen Expert",1],["Health Boost",1]],"ss":"Sepulcros Divinity"},{"n":"Bone Greaves","p":"Legs","s":"Bone Set","r":"2–14","r14":1,"d":188,"k":[["Stun Resistance",1],["Dragon Damage Up",2],["Breaker",1]],"ss":"Sepulcros Divinity"},{"n":"Vespoid Helm","p":"Head","s":"Vespoid Set","r":"2–14","r14":1,"d":188,"k":[["Paralysis Resistance",1],["Windproof",1]],"ss":"Insulation of the Summit"},{"n":"Vespoid Mail","p":"Chest","s":"Vespoid Set","r":"2–14","r14":1,"d":188,"k":[["Critical Element",1],["Health Boost",1]],"ss":"Insulation of the Summit"},{"n":"Vespoid Vambraces","p":"Arms","s":"Vespoid Set","r":"2–14","r14":1,"d":188,"k":[["Paralysis Resistance",1],["Counter Boost",2],["Insight",1]],"ss":"Insulation of the Summit"},{"n":"Vespoid Coil","p":"Waist","s":"Vespoid Set","r":"2–14","r14":1,"d":188,"k":[["Critical Element",1],["Paralysis Resistance",1],["Honey Harvester",1]],"ss":"Insulation of the Summit"},{"n":"Vespoid Greaves","p":"Legs","s":"Vespoid Set","r":"2–14","r14":1,"d":188,"k":[["Counter Boost",1],["Health Boost",1],["Windproof",1]],"ss":"Insulation of the Summit"},{"n":"Hunter's Headgear","p":"Head","s":"Hunter Set","r":"2–14","r14":1,"d":188,"k":[["Insight",1],["Geo Expert",1],["Health Recovery",1]],"ss":"Wilds Mastery"},{"n":"Hunter's Mail","p":"Chest","s":"Hunter Set","r":"2–14","r14":1,"d":188,"k":[["Improviser",1],["Ammo Enhancement",2],["Weakspot Exploit",1]],"ss":"Wilds Mastery"},{"n":"Hunter's Vambraces","p":"Arms","s":"Hunter Set","r":"2–14","r14":1,"d":188,"k":[["Specimen Expert",1],["Health Recovery",1]],"ss":"Wilds Mastery"},{"n":"Hunter's Coil","p":"Waist","s":"Hunter Set","r":"2–14","r14":1,"d":188,"k":[["Ammo Enhancement",2],["Geo Expert",1],["Weakspot Exploit",1]],"ss":"Wilds Mastery"},{"n":"Hunter's Greaves","p":"Legs","s":"Hunter Set","r":"2–14","r14":1,"d":188,"k":[["Insight",1],["Master Climber",1]],"ss":"Wilds Mastery"},{"n":"Guild Helm","p":"Head","s":"Adventurers' Guild Set","r":"1–11","r14":0,"d":146,"k":[["Guild Might - Helm",8],["Recovery Booster",1],["Quick-Bite",1]],"ss":"Guild's Comeback"},{"n":"Guild Mail","p":"Chest","s":"Adventurers' Guild Set","r":"1–11","r14":0,"d":146,"k":[["Guild Might - Mail",8],["Blessing",1],["Quick-Bite",1]],"ss":"Guild's Comeback"},{"n":"Guild Gauntlets","p":"Arms","s":"Adventurers' Guild Set","r":"1–11","r14":0,"d":146,"k":[["Guild Might - Gauntlets",8],["Blessing",1],["Recovery Booster",1]],"ss":"Guild's Comeback"},{"n":"Guild Coil","p":"Waist","s":"Adventurers' Guild Set","r":"1–11","r14":0,"d":146,"k":[["Guild Might - Coil",8],["Blessing",1],["Flinching-Free",1]],"ss":"Guild's Comeback"},{"n":"Guild Greaves","p":"Legs","s":"Adventurers' Guild Set","r":"1–11","r14":0,"d":146,"k":[["Guild Might - Greaves",8],["Quick-Bite",1],["Recovery Booster",1]],"ss":"Guild's Comeback"}],"weapons":[{"n":"Dark Stinger","t":"Lance","a":1452,"c":0.0,"e":"Blast","ev":726,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dark-stinger"},{"n":"Radiant Archer's Dance","t":"Bow","a":1421,"c":0.03,"e":"Blast","ev":711,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-archers-dance"},{"n":"Iron Archdemon","t":"Hammer","a":1408,"c":0.0,"e":"Blast","ev":704,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/iron-archdemon"},{"n":"Datura String","t":"Bow","a":1408,"c":0.0,"e":"Blast","ev":704,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/datura-string"},{"n":"Strong Hatchets","t":"Dual Blades","a":1408,"c":0.0,"e":"Blast","ev":704,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/strong-hatchets"},{"n":"Hard Bone Strongarm","t":"Charge Blade","a":1408,"c":0.0,"e":"Blast","ev":704,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/hard-bone-strongarm"},{"n":"Guild Crimson Crest Great Sword","t":"Great Sword","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-great-sword"},{"n":"Guild Crimson Crest Long Sword","t":"Long Sword","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-long-sword"},{"n":"Guild Crimson Crest Dual Blades","t":"Dual Blades","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-dual-blades"},{"n":"Guild Crimson Crest Lance","t":"Lance","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-lance"},{"n":"Guild Crimson Crest Hammer","t":"Hammer","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-hammer"},{"n":"Guild Crimson Crest Charge Blade","t":"Charge Blade","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-charge-blade"},{"n":"Guild Crimson Crest Heavy Bowgun","t":"Heavy Bowgun","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-heavy-bowgun"},{"n":"Guild Crimson Crest Bow","t":"Bow","a":1404,"c":0.0,"e":"Không có","ev":0,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-bow"},{"n":"Radiant Datura Blaster","t":"Heavy Bowgun","a":1378,"c":0.0,"e":"Blast","ev":689,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-datura-blaster"},{"n":"Radiant Datura Blaze","t":"Great Sword","a":1376,"c":0.0,"e":"Poison","ev":688,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-datura-blaze"},{"n":"Radiant Datura Pike","t":"Lance","a":1376,"c":0.0,"e":"Poison","ev":688,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-datura-pike"},{"n":"Radiant Datura String","t":"Bow","a":1376,"c":0.0,"e":"Poison","ev":688,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-datura-string"},{"n":"Radiant Buon Fiore","t":"Hammer","a":1376,"c":0.0,"e":"Poison","ev":688,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-buon-fiore"},{"n":"Radiant Barroth Stinger","t":"Lance","a":1375,"c":-0.08,"e":"Paralyzed","ev":688,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-barroth-stinger"},{"n":"Radiant Dear Hecatel","t":"Charge Blade","a":1346,"c":0.03,"e":"Poison","ev":673,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-dear-hecatel"},{"n":"Twin Flames","t":"Dual Blades","a":1346,"c":0.03,"e":"Poison","ev":673,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/twin-flames"},{"n":"Datura Blaze","t":"Great Sword","a":1334,"c":0.0,"e":"Poison","ev":667,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/datura-blaze"},{"n":"Datura Pike","t":"Lance","a":1334,"c":0.0,"e":"Poison","ev":667,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/datura-pike"},{"n":"Buon Fiore","t":"Hammer","a":1334,"c":0.0,"e":"Poison","ev":667,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/buon-fiore"},{"n":"Radiant Barroth Breaker","t":"Hammer","a":1316,"c":-0.06,"e":"Paralyzed","ev":658,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-barroth-breaker"},{"n":"Radiant Barroth Shredder","t":"Great Sword","a":1316,"c":-0.06,"e":"Paralyzed","ev":658,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-barroth-shredder"},{"n":"Barroth Stinger","t":"Lance","a":1316,"c":-0.06,"e":"Paralyzed","ev":658,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/barroth-stinger"},{"n":"Dear Lutemia","t":"Charge Blade","a":1306,"c":0.0,"e":"Poison","ev":653,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dear-lutemia"},{"n":"Radiant Dear Lutemia","t":"Charge Blade","a":1306,"c":0.0,"e":"Poison","ev":653,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-dear-lutemia"},{"n":"Chrome Razor","t":"Great Sword","a":1306,"c":0.0,"e":"Poison","ev":653,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/chrome-razor"},{"n":"Chrome Slicers","t":"Dual Blades","a":1306,"c":0.0,"e":"Poison","ev":653,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/chrome-slicers"},{"n":"Datura Blaster","t":"Heavy Bowgun","a":1306,"c":0.0,"e":"Poison","ev":653,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/datura-blaster"},{"n":"Heavy Bone Lance","t":"Lance","a":1306,"c":0.0,"e":"Poison","ev":653,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/heavy-bone-lance"},{"n":"Radiant Jagras Escudo","t":"Charge Blade","a":1299,"c":0.0,"e":"Sleep","ev":650,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-jagras-escudo"},{"n":"Dark Scimitar","t":"Long Sword","a":1299,"c":0.0,"e":"Paralyzed","ev":650,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dark-scimitar"},{"n":"Dark Ripper","t":"Dual Blades","a":1299,"c":0.0,"e":"Paralyzed","ev":650,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dark-ripper"},{"n":"Baan Strike","t":"Hammer","a":1299,"c":0.0,"e":"Sleep","ev":650,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/baan-strike"},{"n":"Dear Hecatel","t":"Charge Blade","a":1274,"c":0.06,"e":"Poison","ev":637,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dear-hecatel"},{"n":"Radiant Malady's Kiss","t":"Great Sword","a":1271,"c":0.03,"e":"Paralyzed","ev":636,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-maladys-kiss"},{"n":"Archer's Dance","t":"Bow","a":1271,"c":0.03,"e":"Sleep","ev":636,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/archers-dance"},{"n":"Radiant Last Dance","t":"Long Sword","a":1271,"c":0.03,"e":"Sleep","ev":636,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-last-dance"},{"n":"Radiant Arcanaria","t":"Dual Blades","a":1271,"c":0.03,"e":"Sleep","ev":636,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-arcanaria"},{"n":"Radiant Kulu Hasta","t":"Lance","a":1271,"c":0.03,"e":"Sleep","ev":636,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-kulu-hasta"},{"n":"Radiant Malady's Fist","t":"Hammer","a":1271,"c":0.03,"e":"Paralyzed","ev":636,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-maladys-fist"},{"n":"Radiant Girros Nadja","t":"Charge Blade","a":1271,"c":0.03,"e":"Paralyzed","ev":636,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-girros-nadja"},{"n":"Barroth Shredder","t":"Great Sword","a":1262,"c":-0.03,"e":"Paralyzed","ev":631,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/barroth-shredder"},{"n":"Barroth Breaker","t":"Hammer","a":1262,"c":-0.03,"e":"Paralyzed","ev":631,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/barroth-breaker"},{"n":"Jagras Escudo","t":"Charge Blade","a":1260,"c":0.0,"e":"Sleep","ev":630,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/jagras-escudo"},{"n":"Bone Reaper","t":"Long Sword","a":1260,"c":0.0,"e":"Sleep","ev":630,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/bone-reaper"},{"n":"Baan Roar","t":"Heavy Bowgun","a":1260,"c":0.0,"e":"Sleep","ev":630,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/baan-roar"},{"n":"Chrome Lance","t":"Lance","a":1233,"c":0.0,"e":"Paralyzed","ev":617,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/chrome-lance"},{"n":"Chrome Assault","t":"Heavy Bowgun","a":1233,"c":0.0,"e":"Paralyzed","ev":617,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/chrome-assault"},{"n":"Radiant Wyvern Blade \"Verde\"","t":"Long Sword","a":1226,"c":0.08,"e":"Poison","ev":613,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-wyvern-blade-verde"},{"n":"Wyvern Blade \"Verde\"","t":"Long Sword","a":1226,"c":0.08,"e":"Poison","ev":613,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/wyvern-blade-verde"},{"n":"Kulu Hasta","t":"Lance","a":1203,"c":0.06,"e":"Sleep","ev":602,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/kulu-hasta"},{"n":"Arcanaria","t":"Dual Blades","a":1203,"c":0.06,"e":"Sleep","ev":602,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/arcanaria"},{"n":"Girros Nadja","t":"Charge Blade","a":1203,"c":0.06,"e":"Paralyzed","ev":602,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/girros-nadja"},{"n":"Radiant Crushing Beak","t":"Hammer","a":1203,"c":0.06,"e":"Sleep","ev":602,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-crushing-beak"},{"n":"Crushing Beak","t":"Hammer","a":1158,"c":0.08,"e":"Sleep","ev":579,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/crushing-beak"},{"n":"Last Dance","t":"Long Sword","a":1158,"c":0.08,"e":"Sleep","ev":579,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/last-dance"},{"n":"Malady's Kiss","t":"Great Sword","a":1158,"c":0.08,"e":"Paralyzed","ev":579,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/maladys-kiss"},{"n":"Malady's Fist","t":"Hammer","a":1158,"c":0.08,"e":"Paralyzed","ev":579,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/maladys-fist"},{"n":"Radiant Diablos Coilbender","t":"Bow","a":1078,"c":-0.08,"e":"Water","ev":539,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-diablos-coilbender"},{"n":"Radiant Dual Threat","t":"Heavy Bowgun","a":1078,"c":-0.08,"e":"Water","ev":539,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-dual-threat"},{"n":"Radiant Diablos Wall","t":"Charge Blade","a":1078,"c":-0.08,"e":"Water","ev":539,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-diablos-wall"},{"n":"Radiant Diablos Sledge","t":"Hammer","a":1078,"c":-0.08,"e":"Water","ev":539,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-diablos-sledge"},{"n":"Radiant Diablos Hatchets","t":"Dual Blades","a":1078,"c":-0.08,"e":"Water","ev":539,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-diablos-hatchets"},{"n":"Diablos Tyrannis","t":"Charge Blade","a":1078,"c":-0.08,"e":"Ice","ev":539,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/diablos-tyrannis"},{"n":"Griffon Blazooka","t":"Heavy Bowgun","a":1078,"c":-0.08,"e":"Ice","ev":539,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/griffon-blazooka"},{"n":"Cera Coilbender","t":"Bow","a":1078,"c":-0.08,"e":"Ice","ev":539,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/cera-coilbender"},{"n":"Luminous Durandal","t":"Great Sword","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"White","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/luminous-durandal"},{"n":"Dawnlit Joyeuse","t":"Long Sword","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"White","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dawnlit-joyeuse"},{"n":"Lucent Hauteclaire","t":"Dual Blades","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"White","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/lucent-hauteclaire"},{"n":"Sonorous Olifant","t":"Hammer","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"White","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/sonorous-olifant"},{"n":"Gleaming Curtana","t":"Lance","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"White","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/gleaming-curtana"},{"n":"Resplendent Montauban","t":"Charge Blade","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"White","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/resplendent-montauban"},{"n":"Scintillant Bayard","t":"Heavy Bowgun","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/scintillant-bayard"},{"n":"Brilliant Hippogriff","t":"Bow","a":1040,"c":0.0,"e":"Không có","ev":520,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/brilliant-hippogriff"},{"n":"Diablos Sledge","t":"Hammer","a":1032,"c":-0.06,"e":"Ice","ev":516,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/diablos-sledge"},{"n":"Blacksteel Long Sword","t":"Long Sword","a":1019,"c":0.0,"e":"Dragon","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-long-sword"},{"n":"Radiant Lightning Punisher","t":"Great Sword","a":1019,"c":0.0,"e":"Thunder","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-lightning-punisher"},{"n":"Radiant Lightning Bash","t":"Hammer","a":1019,"c":0.0,"e":"Thunder","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-lightning-bash"},{"n":"Radiant Lightning Spire","t":"Lance","a":1019,"c":0.0,"e":"Thunder","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-lightning-spire"},{"n":"Radiant Water Spike","t":"Lance","a":1019,"c":0.0,"e":"Water","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-water-spike"},{"n":"Radiant Dipterus","t":"Long Sword","a":1019,"c":0.0,"e":"Water","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-dipterus"},{"n":"Radiant Water Golem","t":"Great Sword","a":1019,"c":0.0,"e":"Water","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-water-golem"},{"n":"Radiant Dazzling Flash","t":"Long Sword","a":1019,"c":0.0,"e":"Thunder","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-dazzling-flash"},{"n":"Radiant Dual Destroyers","t":"Dual Blades","a":1019,"c":0.0,"e":"Thunder","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-dual-destroyers"},{"n":"Radiant Frost Blaze","t":"Great Sword","a":1019,"c":0.0,"e":"Ice","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-frost-blaze"},{"n":"Radiant Stealer","t":"Long Sword","a":1019,"c":0.0,"e":"Ice","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-stealer"},{"n":"Radiant Legiana Halberd","t":"Lance","a":1019,"c":0.0,"e":"Ice","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-legiana-halberd"},{"n":"Radiant Radobaan Slab","t":"Great Sword","a":1019,"c":0.0,"e":"Dragon","ev":510,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-radobaan-slab"},{"n":"Radiant Kadachi Strikebow","t":"Bow","a":997,"c":0.03,"e":"Thunder","ev":498,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-kadachi-strikebow"},{"n":"Radiant Kadachi Kaina","t":"Charge Blade","a":997,"c":0.03,"e":"Thunder","ev":498,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-kadachi-kaina"},{"n":"Radiant Red Wing","t":"Great Sword","a":997,"c":0.03,"e":"Fire","ev":498,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-red-wing"},{"n":"Radiant Wyvern Blade \"Blood\"","t":"Long Sword","a":997,"c":0.03,"e":"Fire","ev":498,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-wyvern-blade-blood"},{"n":"Radiant Red Tail","t":"Lance","a":997,"c":0.03,"e":"Fire","ev":498,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-red-tail"},{"n":"Radiant Axelion Blade","t":"Charge Blade","a":997,"c":0.03,"e":"Fire","ev":498,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-axelion-blade"},{"n":"Radiant Rathslinger","t":"Bow","a":997,"c":0.03,"e":"Fire","ev":498,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-rathslinger"},{"n":"Radiant Garon Dhara","t":"Lance","a":997,"c":0.03,"e":"Dragon","ev":498,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-garon-dhara"},{"n":"Anja Scimitar","t":"Long Sword","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/anja-scimitar"},{"n":"Flammenzahn+","t":"Great Sword","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/flammenzahn-plus"},{"n":"Anja Cyclone","t":"Dual Blades","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/anja-cyclone"},{"n":"Anja Striker","t":"Hammer","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/anja-striker"},{"n":"Flammenkanone","t":"Heavy Bowgun","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/flammenkanone"},{"n":"Radiant Flammenzahn+","t":"Great Sword","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-flammenzahn-plus"},{"n":"Radiant Anja Scimitar","t":"Long Sword","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-anja-scimitar"},{"n":"Radiant Anja Cyclone","t":"Dual Blades","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-anja-cyclone"},{"n":"Radiant Anja Striker","t":"Hammer","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-anja-striker"},{"n":"Radiant Flammenkanone","t":"Heavy Bowgun","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-flammenkanone"},{"n":"Anja Arch","t":"Bow","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/anja-arch"},{"n":"Radiant Anja Arch","t":"Bow","a":989,"c":-0.03,"e":"Fire","ev":495,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-anja-arch"},{"n":"Diablos Hatchets","t":"Dual Blades","a":989,"c":-0.03,"e":"Ice","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/diablos-hatchets"},{"n":"Diablos Wall","t":"Charge Blade","a":989,"c":-0.03,"e":"Ice","ev":495,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/diablos-wall"},{"n":"Dual Threat","t":"Heavy Bowgun","a":989,"c":-0.03,"e":"Ice","ev":495,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dual-threat"},{"n":"Diablos Coilbender","t":"Bow","a":989,"c":-0.03,"e":"Ice","ev":495,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/diablos-coilbender"},{"n":"Dragonbone Stabber","t":"Long Sword","a":988,"c":0.0,"e":"Dragon","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-stabber"},{"n":"Blacksteel Lance","t":"Lance","a":988,"c":0.0,"e":"Dragon","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-lance"},{"n":"Blacksteel Bow","t":"Bow","a":988,"c":0.0,"e":"Dragon","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-bow"},{"n":"Radiant Water Cannon","t":"Heavy Bowgun","a":988,"c":0.0,"e":"Water","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-water-cannon"},{"n":"Radiant Jyura Depth","t":"Charge Blade","a":988,"c":0.0,"e":"Water","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-jyura-depth"},{"n":"Radiant Water Basher","t":"Hammer","a":988,"c":0.0,"e":"Water","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-water-basher"},{"n":"Radiant Jyura Hatchets","t":"Dual Blades","a":988,"c":0.0,"e":"Water","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-jyura-hatchets"},{"n":"Radiant Water Shot","t":"Bow","a":988,"c":0.0,"e":"Water","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-water-shot"},{"n":"Radiant Jagras Hacker","t":"Great Sword","a":988,"c":0.0,"e":"Water","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-jagras-hacker"},{"n":"Arma Destroyer","t":"Heavy Bowgun","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/arma-destroyer"},{"n":"Lightning Bash","t":"Hammer","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/lightning-bash"},{"n":"Dual Destroyers","t":"Dual Blades","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dual-destroyers"},{"n":"Dazzling Flash","t":"Long Sword","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dazzling-flash"},{"n":"Shattercryst+","t":"Heavy Bowgun","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/shattercryst-plus"},{"n":"Stealer","t":"Long Sword","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/stealer"},{"n":"Legiana Halberd","t":"Lance","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/legiana-halberd"},{"n":"Frost Blaze","t":"Great Sword","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/frost-blaze"},{"n":"Radiant Arma Destroyer","t":"Heavy Bowgun","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-arma-destroyer"},{"n":"Dipterus","t":"Long Sword","a":988,"c":0.0,"e":"Water","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dipterus"},{"n":"Water Spike","t":"Lance","a":988,"c":0.0,"e":"Water","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/water-spike"},{"n":"Radiant Freeze Chain","t":"Dual Blades","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-freeze-chain"},{"n":"Radiant Shattercryst+","t":"Heavy Bowgun","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-shattercryst"},{"n":"Radiant Snowfletcher","t":"Bow","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-snowfletcher"},{"n":"Radiant Gigafrost","t":"Charge Blade","a":988,"c":0.0,"e":"Ice","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-gigafrost"},{"n":"Lightning Punisher","t":"Great Sword","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/lightning-punisher"},{"n":"Lightning Spire","t":"Lance","a":988,"c":0.0,"e":"Thunder","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/lightning-spire"},{"n":"Radiant Baan Strike","t":"Hammer","a":988,"c":0.0,"e":"Dragon","ev":494,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-baan-strike"},{"n":"Radiant Baan Roar","t":"Heavy Bowgun","a":988,"c":0.0,"e":"Dragon","ev":494,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-baan-roar"},{"n":"Dragonbone Cleaver","t":"Great Sword","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-cleaver"},{"n":"Dragonbone Twinblades","t":"Dual Blades","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-twinblades"},{"n":"Dragonbone Lance","t":"Lance","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-lance"},{"n":"Dragonbone Basher","t":"Hammer","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-basher"},{"n":"Dragonbone Cutter","t":"Charge Blade","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-cutter"},{"n":"Dragonbone Cannon","t":"Heavy Bowgun","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-cannon"},{"n":"Dragonbone Bow","t":"Bow","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/dragonbone-bow"},{"n":"Blacksteel Twins","t":"Dual Blades","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-twins"},{"n":"Blacksteel Hammer","t":"Hammer","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-hammer"},{"n":"Blacksteel Charger","t":"Charge Blade","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-charger"},{"n":"Blacksteel Cannon","t":"Heavy Bowgun","a":967,"c":0.0,"e":"Dragon","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-cannon"},{"n":"Radiant Jagras Cannon","t":"Heavy Bowgun","a":967,"c":0.0,"e":"Water","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-jagras-cannon"},{"n":"Jagras Hacker","t":"Great Sword","a":967,"c":0.0,"e":"Water","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/jagras-hacker"},{"n":"Jagras Cannon","t":"Heavy Bowgun","a":967,"c":0.0,"e":"Water","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/jagras-cannon"},{"n":"Power Shooter","t":"Heavy Bowgun","a":967,"c":0.0,"e":"Fire","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/power-shooter"},{"n":"Freeze Chain","t":"Dual Blades","a":967,"c":0.0,"e":"Ice","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/freeze-chain"},{"n":"Snowfletcher","t":"Bow","a":967,"c":0.0,"e":"Ice","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/snowfletcher"},{"n":"Gigafrost","t":"Charge Blade","a":967,"c":0.0,"e":"Ice","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/gigafrost"},{"n":"Iron Gospel","t":"Long Sword","a":967,"c":0.0,"e":"Water","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/iron-gospel"},{"n":"Chrome Guardian","t":"Charge Blade","a":967,"c":0.0,"e":"Thunder","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/chrome-guardian"},{"n":"Water Golem","t":"Great Sword","a":967,"c":0.0,"e":"Water","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/water-golem"},{"n":"Jyura Hatchets","t":"Dual Blades","a":967,"c":0.0,"e":"Water","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/jyura-hatchets"},{"n":"Water Basher","t":"Hammer","a":967,"c":0.0,"e":"Water","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/water-basher"},{"n":"Jyura Depth","t":"Charge Blade","a":967,"c":0.0,"e":"Water","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/jyura-depth"},{"n":"Water Cannon","t":"Heavy Bowgun","a":967,"c":0.0,"e":"Water","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/water-cannon"},{"n":"Water Shot","t":"Bow","a":967,"c":0.0,"e":"Water","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/water-shot"},{"n":"Giant Jawblade","t":"Great Sword","a":967,"c":0.0,"e":"Ice","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/giant-jawblade"},{"n":"Grandrock","t":"Hammer","a":967,"c":0.0,"e":"Thunder","ev":484,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/grandrock"},{"n":"Hunter's Proudbow","t":"Bow","a":967,"c":0.0,"e":"Water","ev":484,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/hunters-proudbow"},{"n":"Blacksteel Chopper","t":"Great Sword","a":944,"c":0.06,"e":"Dragon","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blacksteel-chopper"},{"n":"Rathslinger","t":"Bow","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/rathslinger"},{"n":"Red Wing","t":"Great Sword","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/red-wing"},{"n":"Wyvern Blade \"Blood\"","t":"Long Sword","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/wyvern-blade-blood"},{"n":"Rosen Arrow","t":"Bow","a":944,"c":0.06,"e":"Dragon","ev":472,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/rosen-arrow"},{"n":"Blood-drinker Chainblade","t":"Dual Blades","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/blood-drinker-chainblade"},{"n":"Garon Dhara","t":"Lance","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/garon-dhara"},{"n":"Radiant Blood-drinker Chainblade","t":"Dual Blades","a":944,"c":0.06,"e":"Dragon","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-blood-drinker-chainblade"},{"n":"Hate's Undying Flame","t":"Charge Blade","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/hates-undying-flame"},{"n":"Radiant Hate's Undying Flame","t":"Charge Blade","a":944,"c":0.06,"e":"Dragon","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-hates-undying-flame"},{"n":"Kadachi Kaina","t":"Charge Blade","a":944,"c":0.06,"e":"Thunder","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/kadachi-kaina"},{"n":"Kadachi Strikebow","t":"Bow","a":944,"c":0.06,"e":"Thunder","ev":472,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/kadachi-strikebow"},{"n":"Huracan Hammer","t":"Hammer","a":944,"c":0.06,"e":"Fire","ev":472,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/huracan-hammer"},{"n":"Guild Crimson Crest Great Sword (Water)","t":"Great Sword","a":936,"c":0.0,"e":"Water","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-great-sword-water"},{"n":"Guild Crimson Crest Great Sword (Fire)","t":"Great Sword","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-great-sword-fire"},{"n":"Guild Crimson Crest Great Sword (Ice)","t":"Great Sword","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-great-sword-ice"},{"n":"Guild Crimson Crest Great Sword (Thunder)","t":"Great Sword","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-great-sword-thunder"},{"n":"Guild Crimson Crest Great Sword (Dragon)","t":"Great Sword","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-great-sword-dragon"},{"n":"Guild Crimson Crest Long Sword (Water)","t":"Long Sword","a":936,"c":0.0,"e":"Water","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-long-sword-water"},{"n":"Guild Crimson Crest Long Sword (Fire)","t":"Long Sword","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-long-sword-fire"},{"n":"Guild Crimson Crest Long Sword (Ice)","t":"Long Sword","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-long-sword-ice"},{"n":"Guild Crimson Crest Long Sword (Thunder)","t":"Long Sword","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-long-sword-thunder"},{"n":"Guild Crimson Crest Long Sword (Dragon)","t":"Long Sword","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-long-sword-dragon"},{"n":"Guild Crimson Crest Dual Blades (Water)","t":"Dual Blades","a":936,"c":0.0,"e":"Water","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-dual-blades-water"},{"n":"Guild Crimson Crest Dual Blades (Fire)","t":"Dual Blades","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-dual-blades-fire"},{"n":"Guild Crimson Crest Dual Blades (Ice)","t":"Dual Blades","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-dual-blades-ice"},{"n":"Guild Crimson Crest Dual Blades (Thunder)","t":"Dual Blades","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-dual-blades-thunder"},{"n":"Guild Crimson Crest Dual Blades (Dragon)","t":"Dual Blades","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-dual-blades-dragon"},{"n":"Guild Crimson Crest Lance (Water)","t":"Lance","a":936,"c":0.0,"e":"Water","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-lance-water"},{"n":"Guild Crimson Crest Lance (Fire)","t":"Lance","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-lance-fire"},{"n":"Guild Crimson Crest Lance (Ice)","t":"Lance","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-lance-ice"},{"n":"Guild Crimson Crest Lance (Thunder)","t":"Lance","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-lance-thunder"},{"n":"Guild Crimson Crest Lance (Dragon)","t":"Lance","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-lance-dragon"},{"n":"Guild Crimson Crest Hammer (Water)","t":"Hammer","a":936,"c":0.0,"e":"Water","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-hammer-water"},{"n":"Guild Crimson Crest Hammer (Fire)","t":"Hammer","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-hammer-fire"},{"n":"Guild Crimson Crest Hammer (Ice)","t":"Hammer","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-hammer-ice"},{"n":"Guild Crimson Crest Hammer (Thunder)","t":"Hammer","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-hammer-thunder"},{"n":"Guild Crimson Crest Hammer (Dragon)","t":"Hammer","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-hammer-dragon"},{"n":"Guild Crimson Crest Charge Blade (Water)","t":"Charge Blade","a":936,"c":0.0,"e":"Water","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-charge-blade-water"},{"n":"Guild Crimson Crest Charge Blade (Fire)","t":"Charge Blade","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-charge-blade-fire"},{"n":"Guild Crimson Crest Charge Blade (Ice)","t":"Charge Blade","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-charge-blade-ice"},{"n":"Guild Crimson Crest Charge Blade (Thunder)","t":"Charge Blade","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-charge-blade-thunder"},{"n":"Guild Crimson Crest Charge Blade (Dragon)","t":"Charge Blade","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Green","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-charge-blade-dragon"},{"n":"Guild Crimson Crest Heavy Bowgun (Water)","t":"Heavy Bowgun","a":936,"c":0.0,"e":"Water","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-heavy-bowgun-water"},{"n":"Guild Crimson Crest Heavy Bowgun (Fire)","t":"Heavy Bowgun","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-heavy-bowgun-fire"},{"n":"Guild Crimson Crest Heavy Bowgun (Ice)","t":"Heavy Bowgun","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-heavy-bowgun-ice"},{"n":"Guild Crimson Crest Heavy Bowgun (Thunder)","t":"Heavy Bowgun","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-heavy-bowgun-thunder"},{"n":"Guild Crimson Crest Heavy Bowgun (Dragon)","t":"Heavy Bowgun","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-heavy-bowgun-dragon"},{"n":"Guild Crimson Crest Bow (Water)","t":"Bow","a":936,"c":0.0,"e":"Water","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-bow-water"},{"n":"Guild Crimson Crest Bow (Fire)","t":"Bow","a":936,"c":0.0,"e":"Fire","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-bow-fire"},{"n":"Guild Crimson Crest Bow (Ice)","t":"Bow","a":936,"c":0.0,"e":"Ice","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-bow-ice"},{"n":"Guild Crimson Crest Bow (Thunder)","t":"Bow","a":936,"c":0.0,"e":"Thunder","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-bow-thunder"},{"n":"Guild Crimson Crest Bow (Dragon)","t":"Bow","a":936,"c":0.0,"e":"Dragon","ev":468,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/guild-crimson-crest-bow-dragon"},{"n":"Radiant Princess Arrow","t":"Bow","a":908,"c":0.08,"e":"Dragon","ev":454,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-princess-arrow"},{"n":"Princess Arrow","t":"Bow","a":908,"c":0.08,"e":"Dragon","ev":454,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/princess-arrow"},{"n":"Radiant Kadachi Lion","t":"Heavy Bowgun","a":908,"c":0.08,"e":"Thunder","ev":454,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-kadachi-lion"},{"n":"Radiant Kadachi Claws","t":"Dual Blades","a":908,"c":0.08,"e":"Thunder","ev":454,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-kadachi-claws"},{"n":"Red Tail","t":"Lance","a":908,"c":0.08,"e":"Fire","ev":454,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/red-tail"},{"n":"Axelion Blade","t":"Charge Blade","a":908,"c":0.08,"e":"Fire","ev":454,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/axelion-blade"},{"n":"Radiant Kadachi Fang","t":"Long Sword","a":908,"c":0.08,"e":"Thunder","ev":454,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/radiant-kadachi-fang"},{"n":"Kadachi Fang","t":"Long Sword","a":908,"c":0.08,"e":"Thunder","ev":454,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/kadachi-fang"},{"n":"Kadachi Claws","t":"Dual Blades","a":908,"c":0.08,"e":"Thunder","ev":454,"s":"Blue","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/kadachi-claws"},{"n":"Kadachi Lion","t":"Heavy Bowgun","a":908,"c":0.08,"e":"Thunder","ev":454,"s":"Không có","u":"https://gamewith.ai/monster-hunter-outlanders/en/weapons/kadachi-lion"}]};
+const PARTS=["Head","Chest","Arms","Waist","Legs"];
+const VN=["Đầu","Áo","Tay","Quần","Chân"];
+const PART_IDX={Head:0,Chest:1,Arms:2,Waist:3,Legs:4};
+const ELEM_SKILL={Fire:"Fire Damage Up",Water:"Water Damage Up",Ice:"Ice Damage Up",Thunder:"Thunder Damage Up",Dragon:"Dragon Damage Up"};
+const SHARP_RANK={Purple:6,White:5,Blue:4,Green:3,Yellow:2,Orange:1,Red:0,"Không có":-1};
+const LIM=25000, PAGE=30;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function showToast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(showToast._tm);showToast._tm=setTimeout(()=>t.classList.remove("show"),1800);
+}
+
+/* ==================== THEME & TABS ==================== */
+(function initTheme(){
+  let saved="";
+  try{saved=localStorage.getItem("mho_theme")||""}catch(e){}
+  if(saved==="dark"||saved==="light")document.documentElement.setAttribute("data-theme",saved);
+  $("themeBtn").onclick=()=>{
+    const cur=document.documentElement.getAttribute("data-theme");
+    const isDark=cur==="dark"||(!cur&&window.matchMedia("(prefers-color-scheme:dark)").matches);
+    const nxt=isDark?"light":"dark";
+    document.documentElement.setAttribute("data-theme",nxt);
+    try{localStorage.setItem("mho_theme",nxt)}catch(e){}
+    showToast(nxt==="dark"?"🌙 Giao diện tối":"☀️ Giao diện sáng");
+  };
+})();
+
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+  try{localStorage.setItem("mho_tab",name)}catch(e){}
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+/* ==================== ARMOR ENGINE ==================== */
+D.armor.forEach((a,idx)=>{
+  a.id=idx;
+  a.pi=PART_IDX[a.p];
+  a.km={};
+  a.k.forEach(([sn,lv])=>a.km[sn]=(a.km[sn]||0)+lv);
+});
+
+const cap={};
+Object.keys(D.skills).forEach(sn=>cap[sn]=D.skills[sn].m||1);
+
+let POOL=[], BY_PART=[], SET_TO_SS={}, SET_PIECE={}, PART_MAX=[], SS_BY_SKILL={}, ALL_SKILLS=[], SKILL_CNT={}, S1_MAX={};
+
+function rebuildIndex(){
+  const only14=$("r14").checked;
+  const useSS=$("useSS").checked;
+  POOL=only14?D.armor.filter(a=>a.r14):D.armor.slice();
+  $("cntArmor").textContent=`(${POOL.length})`;
+
+  BY_PART=[[],[],[],[],[]];
+  SET_TO_SS={};SET_PIECE={};
+  POOL.forEach(a=>{
+    BY_PART[a.pi].push(a);
+    SET_TO_SS[a.s]=a.ss;
+    if(!SET_PIECE[a.s])SET_PIECE[a.s]=[null,null,null,null,null];
+    SET_PIECE[a.s][a.pi]=a;
+  });
+
+  SS_BY_SKILL={};
+  Object.keys(SET_TO_SS).forEach(setName=>{
+    const ssn=SET_TO_SS[setName], info=D.setSkills[ssn];
+    if(info&&info.sk){
+      if(!SS_BY_SKILL[info.sk])SS_BY_SKILL[info.sk]=[];
+      SS_BY_SKILL[info.sk].push({set:setName,ssn,p:info.p,lv:info.lv});
+    }
+  });
+
+  SKILL_CNT={};
+  POOL.forEach(a=>a.k.forEach(([sn])=>SKILL_CNT[sn]=(SKILL_CNT[sn]||0)+1));
+
+  const candSet=new Set(Object.keys(SKILL_CNT));
+  if(useSS)Object.keys(SS_BY_SKILL).forEach(sn=>candSet.add(sn));
+  ALL_SKILLS=[...candSet].sort((a,b)=>a.localeCompare(b));
+
+  PART_MAX=[{},{},{},{},{}];
+  for(let pi=0;pi<5;pi++){
+    ALL_SKILLS.forEach(sn=>{
+      let mx=0;
+      for(const a of BY_PART[pi]){const v=a.km[sn]||0;if(v>mx)mx=v;}
+      PART_MAX[pi][sn]=mx;
+    });
+  }
+
+  S1_MAX={};
+  ALL_SKILLS.forEach(sn=>{
+    let sum=0;for(let pi=0;pi<5;pi++)sum+=PART_MAX[pi][sn];
+    if(useSS&&SS_BY_SKILL[sn]){
+      let best=sum;
+      for(const ss of SS_BY_SKILL[sn]){
+        const deltas=[0,1,2,3,4].map(pi=>((SET_PIECE[ss.set][pi]?.km[sn])||0)-PART_MAX[pi][sn]).sort((x,y)=>y-x);
+        const v=sum+deltas.slice(0,ss.p).reduce((a,b)=>a+b,0)+ss.lv;
+        if(v>best)best=v;
+      }
+      sum=best;
+    }
+    S1_MAX[sn]=Math.min(sum,cap[sn]||99);
+  });
+}
+
+function solveStage(S, useSS){
+  const K=S.length;
+  if(!K)return {B:[],trunc:false};
+  const reqN=S.map(s=>s.n), reqM=S.map(s=>s.m);
+
+  const relSets=new Set();
+  const ssMaxBonus=Array(K).fill(0);
+  if(useSS){
+    for(let k=0;k<K;k++){
+      const arr=SS_BY_SKILL[reqN[k]]||[];
+      let mx=0;
+      arr.forEach(ss=>{relSets.add(ss.set);mx+=ss.lv});
+      ssMaxBonus[k]=Math.min(mx,2);
+    }
+  }
+
+  const L=BY_PART.map(list=>{
+    const arr=[];
+    for(const a of list){
+      const v=reqN.map(sn=>a.km[sn]||0);
+      if(v.some(x=>x>0)||relSets.has(a.s))arr.push({a,v,sv:v.reduce((x,y)=>x+y,0)});
+    }
+    arr.sort((u,w)=>w.sv-u.sv||w.a.d-u.a.d);
+    arr.unshift({a:null,v:Array(K).fill(0),sv:0});
+    return arr;
+  });
+
+  const sm=[0,1,2,3,4,5].map(()=>Array(K).fill(0));
+  for(let pi=4;pi>=0;pi--){
+    for(let k=0;k<K;k++){
+      let mx=0;
+      for(const o of L[pi])if(o.v[k]>mx)mx=o.v[k];
+      sm[pi][k]=sm[pi+1][k]+mx;
+    }
+  }
+
+  const B=[];
+  let trunc=false;
+  const pick=[null,null,null,null,null];
+  const acc=Array(K).fill(0);
+
+  (function go(pi){
+    if(trunc)return;
+    for(let k=0;k<K;k++)if(acc[k]+sm[pi][k]+ssMaxBonus[k]<reqM[k])return;
+    if(pi===5){
+      const sc={};
+      for(let i=0;i<5;i++){const a=pick[i];if(a)sc[a.s]=(sc[a.s]||0)+1;}
+      const activeSS=[];
+      const ssBonus={};
+      for(const setName in sc){
+        const cnt=sc[setName], ssn=SET_TO_SS[setName], info=D.setSkills[ssn];
+        if(info&&cnt>=info.p){
+          activeSS.push({ssn,set:setName,cnt,req:info.p,sk:info.sk,lv:info.lv,e:info.e});
+          if(info.sk)ssBonus[info.sk]=(ssBonus[info.sk]||0)+info.lv;
+        }
+      }
+      for(let k=0;k<K;k++){
+        const tot=acc[k]+(useSS?(ssBonus[reqN[k]]||0):0);
+        if(tot<reqM[k])return;
+      }
+      if(B.length>=LIM){trunc=true;return;}
+      const t={}, rawT={};
+      let d=0, em=0, mask=0;
+      for(let i=0;i<5;i++){
+        const a=pick[i];
+        if(!a){em++;mask|=(1<<i);continue;}
+        d+=a.d;
+        for(const [sn,lv] of a.k){
+          rawT[sn]=(rawT[sn]||0)+lv;
+          t[sn]=(t[sn]||0)+lv;
+        }
+      }
+      for(const sn in ssBonus){
+        t[sn]=(t[sn]||0)+ssBonus[sn];
+      }
+      B.push({ps:pick.slice(),t,rawT,ssBonus,d,em,mask,sc,ss:activeSS});
+      return;
+    }
+    const list=L[pi];
+    for(let j=0;j<list.length;j++){
+      const o=list[j];
+      pick[pi]=o.a;
+      if(o.a)for(let k=0;k<K;k++)acc[k]+=o.v[k];
+      go(pi+1);
+      if(o.a)for(let k=0;k<K;k++)acc[k]-=o.v[k];
+    }
+  })(0);
+
+  return {B,trunc};
+}
+
+function computeNext(B, S, useSS){
+  const sel=new Set(S.map(s=>s.n));
+  const byMask=new Map();
+  const inCur={};
+  for(const b of B){
+    let arr=byMask.get(b.mask);
+    if(!arr){arr=[];byMask.set(b.mask,arr);}
+    arr.push(b);
+    const src=useSS?b.t:b.rawT;
+    for(const sn in src){
+      if(!sel.has(sn)&&src[sn]>0)inCur[sn]=(inCur[sn]||0)+1;
+    }
+  }
+
+  const out={};
+  for(const cand of ALL_SKILLS){
+    if(sel.has(cand))continue;
+    const cCap=cap[cand]||99;
+    let best=0;
+    const candSS=useSS?(SS_BY_SKILL[cand]||[]):[];
+
+    for(const [mask,blist] of byMask){
+      let freeSum=0, nFree=0;
+      const freeParts=[];
+      for(let pi=0;pi<5;pi++){
+        if(mask&(1<<pi)){freeParts.push(pi);freeSum+=PART_MAX[pi][cand];nFree++;}
+      }
+      let maxBase=0;
+      for(const b of blist){
+        const v=(useSS?b.t[cand]:b.rawT[cand])||0;
+        if(v>maxBase)maxBase=v;
+      }
+      if(maxBase+freeSum>best)best=maxBase+freeSum;
+
+      if(best<cCap&&candSS.length&&nFree>0){
+        for(const b of blist){
+          const curV=b.t[cand]||0;
+          for(const ss of candSS){
+            const have=b.sc[ss.set]||0;
+            if(have>=ss.p)continue;
+            const need=ss.p-have;
+            if(need>nFree)continue;
+            const deltas=freeParts.map(pi=>((SET_PIECE[ss.set][pi]?.km[cand])||0)-PART_MAX[pi][cand]).sort((x,y)=>y-x);
+            let loss=0;for(let q=0;q<need;q++)loss+=deltas[q];
+            const valSS=curV+freeSum+loss+ss.lv;
+            if(valSS>best){best=valSS;if(best>=cCap)break;}
+          }
+          if(best>=cCap)break;
+        }
+      }
+      if(best>=cCap)break;
+    }
+
+    best=Math.min(best,cCap);
+    if(best>0){
+      out[cand]={mx:best,inCur:inCur[cand]||0};
+    }
+  }
+  return out;
+}
+
+function populateSkill1(wantName, wantLv){
+  const el=$("s0");
+  el.innerHTML=ALL_SKILLS.map(sn=>{
+    const cnt=SKILL_CNT[sn]||0;
+    const tag=cnt?`Max Lv${S1_MAX[sn]} · ${cnt} mảnh`:`Max Lv${S1_MAX[sn]} · Set Skill`;
+    return `<option value="${esc(sn)}">${esc(sn)} (${tag})</option>`;
+  }).join("");
+  const pick=ALL_SKILLS.includes(wantName)?wantName:(ALL_SKILLS.includes("Morph Boost")?"Morph Boost":ALL_SKILLS[0]);
+  el.value=pick;
+  fillLvSelect(0, S1_MAX[pick]||1, wantLv);
+  $("h0").textContent=`Tối đa Lv${S1_MAX[pick]||1}`;
+}
+
+function fillLvSelect(idx, maxLv, wantLv){
+  const el=$("l"+idx), sn=$("s"+idx).value;
+  if(!sn||maxLv<1){
+    el.innerHTML='<option value="1">—</option>';
+    el.disabled=true;
+    return {lv:1,clamped:false};
+  }
+  let h="";
+  for(let l=1;l<=maxLv;l++)h+=`<option value="${l}">Lv${l}</option>`;
+  el.innerHTML=h;
+  const prev=wantLv||maxLv;
+  const clamped=prev>maxLv;
+  const finalLv=Math.min(prev,maxLv);
+  el.value=String(finalLv);
+  el.disabled=false;
+  return {lv:finalLv,clamped};
+}
+
+function populateCascadeSelect(idx, candMap, wantName, wantLv, prevSelected){
+  const selEl=$("s"+idx), hintEl=$("h"+idx);
+  const names=Object.keys(candMap);
+  if(!prevSelected){
+    selEl.innerHTML=`<option value="">— Chọn Skill ${idx} trước —</option>`;
+    selEl.disabled=true;selEl.value="";
+    fillLvSelect(idx,0,1);
+    hintEl.textContent="";
+    return {picked:"",lv:1,clamped:false};
+  }
+  if(!names.length){
+    selEl.innerHTML='<option value="">— Không còn skill khả dụng —</option>';
+    selEl.disabled=true;selEl.value="";
+    fillLvSelect(idx,0,1);
+    hintEl.textContent="0 skill";
+    return {picked:"",lv:1,clamped:false};
+  }
+
+  const ready=names.filter(n=>candMap[n].inCur>0).sort((a,b)=>candMap[b].inCur-candMap[a].inCur||candMap[b].mx-candMap[a].mx||a.localeCompare(b));
+  const addable=names.filter(n=>candMap[n].inCur===0).sort((a,b)=>candMap[b].mx-candMap[a].mx||a.localeCompare(b));
+
+  let html='<option value="">— Không lọc thêm —</option>';
+  if(ready.length){
+    html+=`<optgroup label="★ Có sẵn trên bộ đang chọn (${ready.length})">`+
+      ready.map(n=>`<option value="${esc(n)}">${esc(n)} (max Lv${candMap[n].mx} · ${candMap[n].inCur} bộ sẵn)</option>`).join("")+
+      "</optgroup>";
+  }
+  if(addable.length){
+    html+=`<optgroup label="➕ Ghép thêm vào mảnh trống (${addable.length})">`+
+      addable.map(n=>`<option value="${esc(n)}">${esc(n)} (max Lv${candMap[n].mx})</option>`).join("")+
+      "</optgroup>";
+  }
+  selEl.innerHTML=html;
+  selEl.disabled=false;
+  const picked=names.includes(wantName)?wantName:"";
+  selEl.value=picked;
+  hintEl.textContent=picked?`Tối đa Lv${candMap[picked].mx}`:`${names.length} skill khả dụng`;
+  const res=fillLvSelect(idx, picked?candMap[picked].mx:0, picked?wantLv:1);
+  return {picked, lv:res.lv, clamped:picked&&res.clamped, oldLv:wantLv, maxLv:picked?candMap[picked].mx:0};
+}
+
+let LAST_BASE_BUILDS=[], FINAL_BUILDS=[], TRUNC=false, ACTIVE_SEL=[], SHOWN=0;
+
+function saveArmorState(){
+  try{
+    localStorage.setItem("mho_armor_v3",JSON.stringify({
+      s:[0,1,2,3].map(i=>$("s"+i).value),
+      l:[0,1,2,3].map(i=>+$("l"+i).value||1),
+      ae:$("ae").checked, useSS:$("useSS").checked, r14:$("r14").checked,
+      so:$("so").value, fSS:$("fSS").value
+    }));
+  }catch(e){}
+}
+
+function runArmorPipeline(changedIdx){
+  const useSS=$("useSS").checked;
+  const clampMsgs=[];
+  const wantN=[0,1,2,3].map(i=>$("s"+i).value);
+  const wantL=[0,1,2,3].map(i=>+$("l"+i).value||1);
+
+  const s0=wantN[0];
+  if(!s0){$("sum").textContent="Hãy chọn Skill 1.";$("out").innerHTML="";$("more").hidden=true;return;}
+  const wL0=(changedIdx===0)?(S1_MAX[s0]||1):wantL[0];
+  const r0=fillLvSelect(0, S1_MAX[s0]||1, wL0);
+  $("h0").textContent=`Tối đa Lv${S1_MAX[s0]||1}`;
+  const S=[{n:s0,m:r0.lv}];
+
+  let cur=solveStage(S, useSS);
+  let B=cur.B, trunc=cur.trunc;
+
+  for(let idx=1;idx<4;idx++){
+    const prevOk=Boolean($("s"+(idx-1)).value);
+    const candMap=prevOk&&B.length?computeNext(B, S, useSS):{};
+    const wN=wantN[idx];
+    const wL=(changedIdx===idx&&wN)?(candMap[wN]?candMap[wN].mx:1):wantL[idx];
+    const st=populateCascadeSelect(idx, candMap, wN, wL, prevOk&&B.length>0);
+    if(st.clamped){
+      clampMsgs.push(`Skill ${idx+1} (${st.picked}) đã tự hạ từ Lv${st.oldLv} → Lv${st.maxLv} theo giới hạn mới.`);
+    }
+    if(st.picked){
+      S.push({n:st.picked,m:st.lv});
+      cur=solveStage(S, useSS);
+      B=cur.B;trunc=cur.trunc;
+    }else{
+      for(let j=idx+1;j<4;j++)populateCascadeSelect(j, {}, "", 1, false);
+      break;
+    }
+  }
+
+  const cn=$("clampNote");
+  if(clampMsgs.length){cn.textContent="ℹ️ "+clampMsgs.join(" ");cn.classList.add("show");}
+  else{cn.textContent="";cn.classList.remove("show");}
+
+  ACTIVE_SEL=S;
+  TRUNC=trunc;
+
+  const ae=$("ae").checked;
+  LAST_BASE_BUILDS=ae?B:B.filter(b=>b.em===0);
+
+  const ssCounts={};
+  let anySS=0;
+  LAST_BASE_BUILDS.forEach(b=>{
+    if(b.ss.length)anySS++;
+    b.ss.forEach(x=>ssCounts[x.ssn]=(ssCounts[x.ssn]||0)+1);
+  });
+  const curSS=$("fSS").value;
+  const ssKeys=Object.keys(ssCounts).sort((a,b)=>ssCounts[b]-ssCounts[a]||a.localeCompare(b));
+  let ssHtml=`<option value="">Tất cả (${LAST_BASE_BUILDS.length} bộ)</option>`;
+  if(anySS)ssHtml+=`<option value="__ANY__">★ Bất kỳ có kích hoạt Set Skill (${anySS} bộ)</option>`;
+  ssHtml+=ssKeys.map(k=>`<option value="${esc(k)}">${esc(k)} (${ssCounts[k]} bộ · ${D.setSkills[k].sk} +${D.setSkills[k].lv})</option>`).join("");
+  $("fSS").innerHTML=ssHtml;
+  $("fSS").value=(curSS==="__ANY__"&&anySS)||ssKeys.includes(curSS)?curSS:"";
+
+  saveArmorState();
+  renderArmorList(LAST_BASE_BUILDS);
+}
+
+function renderArmorList(baseBuilds){
+  const fss=$("fSS").value, so=$("so").value;
+  let R=baseBuilds.slice();
+  if(fss==="__ANY__")R=R.filter(b=>b.ss.length>0);
+  else if(fss)R=R.filter(b=>b.ss.some(x=>x.ssn===fss));
+
+  const selSet=new Set(ACTIVE_SEL.map(s=>s.n));
+  const useSS=$("useSS").checked;
+  R.forEach(b=>{
+    const src=useSS?b.t:b.rawT;
+    b.ex=Object.keys(src).filter(n=>!selSet.has(n)&&src[n]>0);
+  });
+
+  R.sort((p,q)=>{
+    if(so==="ss")return q.ss.length-p.ss.length||q.d-p.d||q.ex.length-p.ex.length;
+    if(so==="ex")return q.ex.length-p.ex.length||q.d-p.d||q.ss.length-p.ss.length;
+    if(so==="em")return p.em-q.em||q.d-p.d||q.ss.length-p.ss.length;
+    return q.d-p.d||q.ss.length-p.ss.length||p.em-q.em;
+  });
+
+  FINAL_BUILDS=R;
+  SHOWN=0;
+  $("out").innerHTML="";
+  const reqTxt=ACTIVE_SEL.map(s=>`${s.n} Lv${s.m}`).join(" · ");
+  $("sum").innerHTML=`<span>Tìm thấy <b>${R.length.toLocaleString("en-US")}${TRUNC?"+":""}</b> bộ đạt: ${esc(reqTxt)}${TRUNC?" (dừng ở "+LIM+" bộ)":""}</span>`;
+
+  if(!R.length){
+    $("out").innerHTML='<div class="empty-box">Không tìm thấy bộ giáp nào khớp điều kiện hiện tại. Hãy thử bật <b>Cho phép để trống mảnh</b> hoặc nới lỏng Level / Set Skill.</div>';
+    $("more").hidden=true;
+    return;
+  }
+  moreArmor();
+}
+
+function moreArmor(){
+  const R=FINAL_BUILDS, useSS=$("useSS").checked, h=[];
+  const slice=R.slice(SHOWN,SHOWN+PAGE);
+  slice.forEach((b,j)=>{
+    const idx=SHOWN+j;
+    const rows=b.ps.map((x,pi)=>x
+      ? `<div class="piece"><span class="pt">${VN[pi]}</span><span class="pn"><b>${esc(x.n)}</b><span class="sub">${esc(x.s)} · R${esc(x.r)}</span></span><span class="pdef">Def ${x.d}</span></div>`
+      : `<div class="piece empty"><span class="pt">${VN[pi]}</span><span class="pn">— tự chọn (slot trống) —</span><span class="pdef">—</span></div>`
+    ).join("");
+
+    const ssBadges=b.ss.length
+      ? `<div class="ss-bar">${b.ss.map(x=>`<span class="ss-badge">★ ${esc(x.ssn)} <small>(${x.cnt}/${x.req}) · ${esc(x.sk)} +${x.lv}</small></span>`).join("")}</div>`
+      : "";
+
+    const chips=ACTIVE_SEL.map(s=>{
+      const c=cap[s.n]||99;
+      const tot=(useSS?b.t[s.n]:b.rawT[s.n])||0;
+      const eff=Math.min(tot,c);
+      const hasSS=useSS&&b.ssBonus[s.n]>0;
+      const over=tot>c;
+      return `<span class="chip${over?" over":""}${hasSS?" from-ss":""}">${esc(s.n)} Lv${eff}${over?` <span class="ov">(tổng ${tot})</span>`:""}${hasSS?' <span class="ov">+Set</span>':""}</span>`;
+    }).join("");
+
+    const mainDet=ACTIVE_SEL.map(s=>{
+      const c=cap[s.n]||99, tot=(useSS?b.t[s.n]:b.rawT[s.n])||0, eff=Math.min(tot,c);
+      const desc=(D.skills[s.n]&&D.skills[s.n].d[eff-1])||"";
+      const ssTag=(useSS&&b.ssBonus[s.n])?`<span class="tag-ss">+${b.ssBonus[s.n]} Set Skill</span>`:"";
+      return `<div class="det-item"><b>${esc(s.n)} Lv${eff}</b>${tot>c?` <span class="ov">(tổng ${tot})</span>`:""}${ssTag}<span class="desc">${esc(desc)}</span></div>`;
+    }).join("");
+
+    const ssDet=b.ss.map(x=>`<div class="det-item"><b>★ ${esc(x.ssn)}</b> <span class="tag-ss">${x.cnt}/${x.req} mảnh · ${esc(x.set)}</span><span class="desc">${esc(x.e)}</span></div>`).join("");
+
+    const exDet=b.ex.map(n=>{
+      const c=cap[n]||99, tot=(useSS?b.t[n]:b.rawT[n])||0, eff=Math.min(tot,c);
+      const desc=(D.skills[n]&&D.skills[n].d[eff-1])||"";
+      const ssTag=(useSS&&b.ssBonus[n])?`<span class="tag-ss">+${b.ssBonus[n]} Set</span>`:"";
+      return `<div class="det-item"><b>${esc(n)} Lv${eff}</b>${tot>c?` <span class="ov">(tổng ${tot})</span>`:""}${ssTag}<span class="desc">${esc(desc)}</span></div>`;
+    }).join("");
+
+    h.push(`<div class="bcard">
+      <div class="bhd">
+        <div class="bhd-l"><span>#${idx+1}</span><span class="def-tag">Def ${b.d}</span></div>
+        <div class="bhd-r"><button class="btn-sm" type="button" onclick="copyBuild(${idx})">📋 Copy</button></div>
+      </div>
+      ${ssBadges}
+      ${rows}
+      <div class="sk-chips">${chips}</div>
+      <details class="det">
+        <summary>Chi tiết hiệu ứng (${ACTIVE_SEL.length} chính · ${b.ex.length} phụ${b.ss.length?` · ${b.ss.length} Set Skill`:""})</summary>
+        <div class="det-list">${ssDet}${mainDet}${exDet}</div>
+      </details>
+    </div>`);
+  });
+  $("out").insertAdjacentHTML("beforeend",h.join(""));
+  SHOWN+=slice.length;
+  $("more").hidden=SHOWN>=R.length;
+}
+
+window.copyBuild=function(idx){
+  const b=FINAL_BUILDS[idx];if(!b)return;
+  const useSS=$("useSS").checked;
+  const lines=[`[MHO Build #${idx+1} · Def ${b.d}]`];
+  b.ps.forEach((x,i)=>lines.push(`${VN[i]}: ${x?x.n+" ("+x.s+")":"(tự chọn)"}`));
+  const sks=ACTIVE_SEL.map(s=>`${s.n} Lv${Math.min(((useSS?b.t[s.n]:b.rawT[s.n])||0),cap[s.n]||99)}`);
+  lines.push("Skills: "+sks.join(", "));
+  if(b.ss.length)lines.push("Set Skill: "+b.ss.map(x=>`${x.ssn} (${x.sk} +${x.lv})`).join(", "));
+  const txt=lines.join("\n");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>showToast("📋 Đã copy bộ giáp!"));
+  }else{
+    const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+    showToast("📋 Đã copy bộ giáp!");
+  }
+};
+
+[0,1,2,3].forEach(i=>{
+  $("s"+i).onchange=()=>runArmorPipeline(i);
+  $("l"+i).onchange=()=>runArmorPipeline(-1);
+});
+$("fSS").onchange=()=>{saveArmorState();renderArmorList(LAST_BASE_BUILDS);};
+$("so").onchange=()=>{saveArmorState();renderArmorList(LAST_BASE_BUILDS);};
+$("ae").onchange=()=>runArmorPipeline(-1);
+$("useSS").onchange=()=>{
+  const s0=$("s0").value, l0=+$("l0").value||1;
+  rebuildIndex();
+  populateSkill1(s0, l0);
+  runArmorPipeline(-1);
+};
+$("r14").onchange=()=>{
+  const s0=$("s0").value, l0=+$("l0").value||1;
+  rebuildIndex();
+  populateSkill1(s0, l0);
+  runArmorPipeline(-1);
+};
+$("more").onclick=moreArmor;
+$("btnResetArmor").onclick=()=>{
+  $("r14").checked=true;$("useSS").checked=true;$("ae").checked=true;
+  $("so").value="def";$("fSS").value="";
+  rebuildIndex();
+  populateSkill1("Morph Boost", 4);
+  ["s1","s2","s3"].forEach(id=>$(id).value="");
+  runArmorPipeline(-1);
+  showToast("↺ Đã đặt lại bộ lọc giáp");
+};
+
+/* ==================== WEAPON LOOKUP ENGINE ==================== */
+const WDATA=D.weapons;
+$("cntWeapon").textContent=`(${WDATA.length})`;
+
+const W_TYPES=[...new Set(WDATA.map(d=>d.t))].sort();
+const W_ELEMS=[...new Set(WDATA.map(d=>d.e))].sort((a,b)=>(a==="Không có")-(b==="Không có")||a.localeCompare(b));
+const W_SHARPS=[...new Set(WDATA.map(d=>d.s))].sort((a,b)=>(SHARP_RANK[b]??-9)-(SHARP_RANK[a]??-9));
+
+function fillSimpleSelect(sel, vals, allLabel){
+  sel.innerHTML=`<option value="">${esc(allLabel)}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+}
+fillSimpleSelect($("fType"), W_TYPES, "Tất cả loại (8)");
+fillSimpleSelect($("fElem"), W_ELEMS, "Tất cả hệ");
+fillSimpleSelect($("fSharp"), W_SHARPS, "Tất cả độ sắc bén");
+
+function sharpBadge(s){
+  const cls=s==="White"?"sh-White":s==="Blue"?"sh-Blue":s==="Green"?"sh-Green":"sh-None";
+  return `<span class="sh-pill ${cls}"><span class="dot"></span>${esc(s)}</span>`;
+}
+function affHtml(c){
+  const v=c*100;
+  const cls=v>0?"pos":v<0?"neg":"";
+  return `<span class="${cls}">${v>0?"+":""}${v.toFixed(0)}%</span>`;
+}
+
+window.jumpArmorElem=function(elem){
+  const sk=ELEM_SKILL[elem];if(!sk)return;
+  switchTab("armor");
+  if(!ALL_SKILLS.includes(sk))rebuildIndex();
+  populateSkill1(sk, S1_MAX[sk]||7);
+  ["s1","s2","s3"].forEach(id=>$(id).value="");
+  $("fSS").value="";
+  runArmorPipeline(-1);
+  window.scrollTo({top:0,behavior:"smooth"});
+  showToast(`🛡️ Đã chuyển sang lọc giáp ${sk} Lv${S1_MAX[sk]||7}`);
+};
+
+function renderWeapons(){
+  const q=$("wSearch").value.trim().toLowerCase();
+  const t=$("fType").value, e=$("fElem").value, sh=$("fSharp").value, sort=$("fSort").value;
+  const m=parseFloat($("fMult").value);
+  const mult=isNaN(m)||m<1?1.25:m;
+
+  try{localStorage.setItem("mho_weapon_v3",JSON.stringify({q,t,e,sh,sort,mult}))}catch(err){}
+
+  let rows=WDATA.filter(d=>
+    (!q||d.n.toLowerCase().includes(q))&&
+    (!t||d.t===t)&&
+    (!e||d.e===e)&&
+    (!sh||d.s===sh)
+  ).map(d=>({...d, dmg:d.a*(1+d.c*(mult-1)), sr:SHARP_RANK[d.s]??-1}));
+
+  if(sort==="sharp"){
+    rows.sort((x,y)=>y.sr-x.sr||y.dmg-x.dmg||x.n.localeCompare(y.n));
+  }else{
+    const key={dmg:"dmg",atk:"a",aff:"c",ev:"ev"}[sort]||"dmg";
+    rows.sort((x,y)=>y[key]-x[key]||y.sr-x.sr||x.n.localeCompare(y.n));
+  }
+
+  let prev=null, rank=0;
+  rows.forEach((d,i)=>{
+    const metric=sort==="sharp"?`${d.sr}|${d.dmg.toFixed(4)}`:d[{dmg:"dmg",atk:"a",aff:"c",ev:"ev"}[sort]||"dmg"];
+    if(prev===null||metric!==prev){rank=i+1;prev=metric;}
+    d.rank=rank;
+  });
+
+  $("wSummary").innerHTML=`<span>Tìm thấy <b>${rows.length}</b> vũ khí`+
+    (t?` · Loại: <b>${esc(t)}</b>`:"")+
+    (e?` · Hệ: <b>${esc(e)}</b>`:"")+
+    (sh?` · Sắc bén: <b>${esc(sh)}</b>`:"")+`</span>`;
+
+  const shCnt={White:0,Blue:0,Green:0,"Không có":0};
+  rows.forEach(d=>shCnt[d.s]=(shCnt[d.s]||0)+1);
+  $("shStats").innerHTML=`<span>Độ sắc bén trong kết quả:</span>`+
+    ["White","Blue","Green","Không có"].filter(k=>shCnt[k]>0).map(k=>`${sharpBadge(k)} <b>${shCnt[k]}</b>`).join(" ");
+
+  if(!rows.length){
+    $("wTbody").innerHTML="";$("wCards").innerHTML="";$("wEmpty").style.display="block";return;
+  }
+  $("wEmpty").style.display="none";
+
+  $("wTbody").innerHTML=rows.map(d=>{
+    const btn=ELEM_SKILL[d.e]?`<button class="btn-sm" type="button" onclick="jumpArmorElem('${esc(d.e)}')">🛡️ Giáp ${esc(d.e)}</button>`:'<span style="color:var(--mut)">—</span>';
+    return `<tr>
+      <td class="rank">#${d.rank}</td>
+      <td><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.n)}</a></td>
+      <td>${esc(d.t)}</td>
+      <td class="num">${d.a.toLocaleString("en-US")}</td>
+      <td class="num">${affHtml(d.c)}</td>
+      <td class="num"><b>${d.dmg.toFixed(1)}</b></td>
+      <td>${esc(d.e)}</td>
+      <td class="num">${d.ev?d.ev:"—"}</td>
+      <td>${sharpBadge(d.s)}</td>
+      <td>${btn}</td>
+    </tr>`;
+  }).join("");
+
+  $("wCards").innerHTML=rows.map(d=>{
+    const btn=ELEM_SKILL[d.e]?`<button class="btn-sm" type="button" onclick="jumpArmorElem('${esc(d.e)}')">🛡️ Ghép giáp hệ ${esc(d.e)}</button>`:"";
+    return `<div class="wcard">
+      <div class="wcard-top">
+        <div><span style="font-weight:700;color:var(--mut);margin-right:6px">#${d.rank}</span><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.n)}</a><div style="font-size:12px;color:var(--mut);margin-top:2px">${esc(d.t)} · ${esc(d.e)}${d.ev?" ("+d.ev+")":""}</div></div>
+        ${sharpBadge(d.s)}
+      </div>
+      <div class="wcard-stats">
+        <div>Công kích<b>${d.a.toLocaleString("en-US")}</b></div>
+        <div>Affinity<b>${affHtml(d.c)}</b></div>
+        <div>Damage kỳ vọng<b style="color:var(--ac)">${d.dmg.toFixed(1)}</b></div>
+      </div>
+      ${btn?`<div class="wcard-foot">${btn}</div>`:""}
+    </div>`;
+  }).join("");
+}
+
+["wSearch","fType","fElem","fSharp","fSort","fMult"].forEach(id=>$(id).addEventListener("input",renderWeapons));
+$("btnResetWeapon").onclick=()=>{
+  $("wSearch").value="";$("fType").value="";$("fElem").value="";$("fSharp").value="";
+  $("fSort").value="dmg";$("fMult").value="1.25";
+  renderWeapons();
+  showToast("↺ Đã đặt lại bộ lọc vũ khí");
+};
+
+/* ==================== RESTORE SAVED STATE & INIT ==================== */
+(function init(){
+  let sa={}, sw={}, tab="armor";
+  try{
+    sa=JSON.parse(localStorage.getItem("mho_armor_v3")||"{}");
+    sw=JSON.parse(localStorage.getItem("mho_weapon_v3")||"{}");
+    tab=localStorage.getItem("mho_tab")||"armor";
+  }catch(e){}
+
+  if(sa.r14===false)$("r14").checked=false;
+  if(sa.useSS===false)$("useSS").checked=false;
+  if(sa.ae===false)$("ae").checked=false;
+  if(sa.so)$("so").value=sa.so;
+
+  rebuildIndex();
+  const s0=sa.s&&sa.s[0]?sa.s[0]:"Morph Boost";
+  const l0=sa.l&&sa.l[0]?sa.l[0]:4;
+  populateSkill1(s0, l0);
+
+  if(sa.s){
+    for(let i=1;i<4;i++){
+      if(sa.s[i]){
+        $("s"+i).innerHTML=`<option value="${esc(sa.s[i])}">${esc(sa.s[i])}</option>`;
+        $("s"+i).value=sa.s[i];
+        $("l"+i).innerHTML=`<option value="${sa.l[i]||1}">Lv${sa.l[i]||1}</option>`;
+        $("l"+i).value=String(sa.l[i]||1);
+      }
+    }
+  }
+  if(sa.fSS){
+    $("fSS").innerHTML=`<option value="${esc(sa.fSS)}">${esc(sa.fSS)}</option>`;
+    $("fSS").value=sa.fSS;
+  }
+  runArmorPipeline(-1);
+
+  if(sw.q)$("wSearch").value=sw.q;
+  if(sw.t)$("fType").value=sw.t;
+  if(sw.e)$("fElem").value=sw.e;
+  if(sw.sh)$("fSharp").value=sw.sh;
+  if(sw.sort)$("fSort").value=sw.sort;
+  if(sw.mult)$("fMult").value=sw.mult;
+  renderWeapons();
+
+  if(tab==="weapon")switchTab("weapon");
+})();
+</script>
+</body>
+</html>
